@@ -46,6 +46,10 @@ export async function GET(request: NextRequest) {
         "Akoonkaaga Facebook lagama helin Page aad maamusho.",
       );
     }
+    console.info("[meta/callback] Facebook Pages resolved", {
+      count: pages.length,
+      pageIds: pages.map((page) => page.id),
+    });
 
     await access.supabase
       .from("social_accounts")

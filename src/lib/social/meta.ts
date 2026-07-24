@@ -127,6 +127,7 @@ export async function getMetaPages(userToken: string): Promise<MetaPage[]> {
   const params = new URLSearchParams({
     access_token: userToken,
     fields: "id,name,access_token,tasks",
+    limit: "100",
   });
   const response = await fetch(`${graphBase}/me/accounts?${params}`, {
     cache: "no-store",
@@ -135,7 +136,31 @@ export async function getMetaPages(userToken: string): Promise<MetaPage[]> {
   if (!response.ok) {
     throw new Error(payload.error?.message || "Facebook Pages lama soo qaadi karin.");
   }
-  return Array.isArray(payload.data) ? payload.data : [];
+  const pages: MetaPage[] = Array.isArray(payload.data) ? payload.data : [];
+  if (pages.length) return pages;
+
+  // Facebook Login for Business can return an empty /me/accounts list even
+  // after a specific Page was selected. Query the configured Page directly
+  // with the same user token so Meta still enforces every granted permission.
+  const pageId = process.env.META_PAGE_ID;
+  if (!pageId) return [];
+
+  const pageParams = new URLSearchParams({
+    access_token: userToken,
+    fields: "id,name,access_token,tasks",
+  });
+  const pageResponse = await fetch(`${graphBase}/${pageId}?${pageParams}`, {
+    cache: "no-store",
+  });
+  const pagePayload = await pageResponse.json();
+  if (!pageResponse.ok || !pagePayload.id || !pagePayload.access_token) {
+    const detail =
+      pagePayload.error?.message ||
+      "Page-ka XIS lagama helin access token la oggolaaday.";
+    throw new Error(`Facebook Page-ka XIS lama soo qaadi karin: ${detail}`);
+  }
+
+  return [pagePayload as MetaPage];
 }
 
 export async function publishFacebookPost(input: {

@@ -239,6 +239,7 @@ export default function Admin() {
         <Link href="/admin/leaders">Hoggaanka</Link>
         <Link href="/admin/news">Wararka</Link>
         <Link href="/admin/documents">Dukumentiyada</Link>
+        <Link href="/admin/social-media">AI Social Media</Link>
         <button className="admin-logout" onClick={logout}>
           Ka bax
         </button>
@@ -258,7 +259,7 @@ export default function Admin() {
             </button>
           </div>
         </div>
-        {role === "super_admin" && <section className="super-admin-tools" aria-label="Awoodaha Super Admin"><h2>Dhammaan awoodaha Super Admin</h2><div><Link href="/admin/members"><strong>Xogta xubinnimada</strong><span>Arag, raadi, xaqiiji, diid ama haki xubnaha.</span></Link><Link href="/admin/users"><strong>Users iyo awoodaha</strong><span>Magacaab shaqaale iyo maamulayaal.</span></Link><Link href="/admin"><strong>Doorashooyinka</strong><span>Abuur, fur, xir oo ansixi doorasho.</span></Link><Link href="/admin/candidates"><strong>Musharrixiinta</strong><span>Ku dar sawir iyo xogta musharraxa.</span></Link><Link href="/admin/leaders"><strong>Hoggaanka</strong><span>Maamul hoggaanka xisbiga.</span></Link><Link href="/admin/regions"><strong>7 Maamul Goboleed</strong><span>Maamul gobollada iyo laamaha dibadda.</span></Link><Link href="/admin/news"><strong>Wararka</strong><span>Qor oo daabac wararka.</span></Link><Link href="/admin/documents"><strong>Dukumentiyada</strong><span>Geli oo maamul faylasha.</span></Link><Link href="/admin/audit"><strong>Audit Logs</strong><span>La soco ficillada maamulka.</span></Link></div></section>}
+        {role === "super_admin" && <section className="super-admin-tools" aria-label="Awoodaha Super Admin"><h2>Dhammaan awoodaha Super Admin</h2><div><Link href="/admin/members"><strong>Xogta xubinnimada</strong><span>Arag, raadi, xaqiiji, diid ama haki xubnaha.</span></Link><Link href="/admin/users"><strong>Users iyo awoodaha</strong><span>Magacaab shaqaale iyo maamulayaal.</span></Link><Link href="/admin"><strong>Doorashooyinka</strong><span>Abuur, fur, xir oo ansixi doorasho.</span></Link><Link href="/admin/candidates"><strong>Musharrixiinta</strong><span>Ku dar sawir iyo xogta musharraxa.</span></Link><Link href="/admin/leaders"><strong>Hoggaanka</strong><span>Maamul hoggaanka xisbiga.</span></Link><Link href="/admin/regions"><strong>7 Maamul Goboleed</strong><span>Maamul gobollada iyo laamaha dibadda.</span></Link><Link href="/admin/news"><strong>Wararka</strong><span>Qor oo daabac wararka.</span></Link><Link href="/admin/social-media"><strong>AI Social Media</strong><span>Samee, ansixi, jadwal oo daabac qoraallada Facebook iyo website-ka.</span></Link><Link href="/admin/documents"><strong>Dukumentiyada</strong><span>Geli oo maamul faylasha.</span></Link><Link href="/admin/audit"><strong>Audit Logs</strong><span>La soco ficillada maamulka.</span></Link></div></section>}
         <div className="admin-warning">
           OTP-ga email iyo SMS wali lama hawlgelin ilaa adeegyada dirista la
           xiro. Ha furin doorasho rasmi ah kahor tijaabada amniga.

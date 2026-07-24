@@ -1,0 +1,497 @@
+:root {
+  --social-navy: #062e4f;
+  --social-blue: #087fb8;
+  --social-sky: #35a9e0;
+  --social-gold: #d8a91f;
+  --social-bg: #f3f7fa;
+  --social-border: #d9e4ec;
+}
+
+.social-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  background: var(--social-bg);
+  color: #082f4c;
+}
+
+.social-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 28px 18px;
+  background: linear-gradient(180deg, #052f50, #031f36);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.social-brand {
+  color: white;
+  text-decoration: none;
+  padding: 8px 14px 26px;
+}
+
+.social-brand span {
+  display: block;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.social-brand small {
+  color: #9edcff;
+  font-size: 14px;
+}
+
+.social-sidebar button,
+.social-sidebar > a:not(.social-brand) {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #d5e7f2;
+  padding: 13px 14px;
+  text-align: left;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.social-sidebar button:hover,
+.social-sidebar button.active {
+  background: rgba(53, 169, 224, 0.22);
+  color: white;
+}
+
+.social-sidebar > a:last-child {
+  margin-top: auto;
+}
+
+.social-main {
+  width: min(1420px, 100%);
+  padding: 36px 42px 70px;
+}
+
+.social-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.social-header h1 {
+  margin: 3px 0;
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.05;
+}
+
+.eyebrow {
+  color: #b08000;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--social-border);
+  border-radius: 999px;
+  background: white;
+  padding: 11px 16px;
+  font-weight: 700;
+}
+
+.connection span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d29d00;
+}
+
+.connection.connected span {
+  background: #0da569;
+}
+
+.social-message,
+.social-loading {
+  border-left: 5px solid var(--social-blue);
+  border-radius: 12px;
+  background: white;
+  padding: 16px 18px;
+  margin-bottom: 22px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.metric-grid button {
+  border: 1px solid var(--social-border);
+  border-radius: 16px;
+  background: white;
+  padding: 20px 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.metric-grid strong {
+  display: block;
+  font-size: 34px;
+  color: var(--social-blue);
+}
+
+.metric-grid span {
+  color: #60788b;
+}
+
+.social-card {
+  border: 1px solid var(--social-border);
+  border-radius: 20px;
+  background: white;
+  padding: clamp(22px, 4vw, 38px);
+  box-shadow: 0 14px 40px rgba(5, 47, 80, 0.06);
+}
+
+.social-card h2 {
+  margin: 4px 0 20px;
+  font-size: clamp(25px, 3vw, 36px);
+}
+
+.welcome-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  background: linear-gradient(135deg, #fff 65%, #e4f5fe);
+}
+
+.welcome-card p {
+  max-width: 720px;
+  color: #4f6779;
+  font-size: 18px;
+}
+
+button,
+.button-link {
+  font: inherit;
+}
+
+button.primary,
+.button-link.primary {
+  display: inline-flex;
+  justify-content: center;
+  border: 0;
+  border-radius: 11px;
+  background: var(--social-blue);
+  color: white;
+  padding: 12px 18px;
+  font-weight: 850;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.secondary {
+  border: 1px solid var(--social-blue);
+  border-radius: 11px;
+  background: white;
+  color: var(--social-blue);
+  padding: 11px 18px;
+  font-weight: 800;
+}
+
+button.danger {
+  border: 1px solid #c94343;
+  border-radius: 11px;
+  background: white;
+  color: #a82828;
+  padding: 11px 18px;
+  font-weight: 800;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.social-form label,
+.social-card > label,
+.schedule-form label,
+.assistant-card label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-weight: 800;
+}
+
+.social-form input,
+.social-form textarea,
+.social-form select,
+.social-card > label textarea,
+.card-heading select,
+.schedule-form input,
+.assistant-card select,
+.assistant-input input {
+  width: 100%;
+  border: 1px solid #bdd0dd;
+  border-radius: 11px;
+  background: #fff;
+  color: #092f4c;
+  padding: 13px 14px;
+  font: inherit;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.source-list {
+  border: 1px solid #e6d69a;
+  border-radius: 12px;
+  background: #fff9e5;
+  padding: 14px;
+}
+
+.source-list span {
+  display: inline-block;
+  margin: 7px 7px 0 0;
+  border-radius: 999px;
+  background: white;
+  padding: 6px 10px;
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+}
+
+.post-list {
+  display: grid;
+  gap: 12px;
+}
+
+.post-list article {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid var(--social-border);
+  border-radius: 15px;
+  padding: 18px;
+  cursor: pointer;
+}
+
+.post-list article.selected {
+  border-color: var(--social-sky);
+  box-shadow: 0 0 0 3px rgba(53, 169, 224, 0.12);
+}
+
+.post-list h3 {
+  margin: 8px 0 5px;
+}
+
+.post-list p {
+  margin: 0 0 7px;
+  color: #60788b;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 999px;
+  background: #e8eef2;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.status-published,
+.status-approved {
+  background: #d8f5e8;
+  color: #08764b;
+}
+
+.status-failed,
+.status-rejected {
+  background: #ffe1e1;
+  color: #a62c2c;
+}
+
+.status-pending_approval,
+.status-scheduled {
+  background: #fff0bd;
+  color: #876500;
+}
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.post-actions button {
+  border: 1px solid var(--social-border);
+  border-radius: 9px;
+  background: white;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.calendar-list article {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 15px;
+  border-bottom: 1px solid var(--social-border);
+  padding: 16px 0;
+}
+
+.schedule-form {
+  display: flex;
+  align-items: end;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.assistant-messages {
+  min-height: 260px;
+  max-height: 440px;
+  overflow: auto;
+  border: 1px solid var(--social-border);
+  border-radius: 15px;
+  background: #f8fbfd;
+  padding: 16px;
+}
+
+.assistant-messages p {
+  border-radius: 12px;
+  background: white;
+  padding: 12px;
+}
+
+.assistant-input {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.command-confirm {
+  border: 2px solid var(--social-gold);
+  border-radius: 14px;
+  background: #fff9e6;
+  padding: 16px;
+  margin-top: 15px;
+}
+
+.command-confirm div {
+  display: flex;
+  gap: 10px;
+}
+
+.facebook-account {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--social-border);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.connected-label {
+  color: #08764b;
+  font-weight: 900;
+}
+
+.meta-help {
+  display: grid;
+  gap: 8px;
+  margin-top: 28px;
+  border-top: 1px solid var(--social-border);
+  padding-top: 20px;
+}
+
+.meta-help code {
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  background: #edf3f7;
+  padding: 10px;
+}
+
+@media (max-width: 1050px) {
+  .social-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .social-sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 12px;
+  }
+
+  .social-brand {
+    padding: 4px 15px;
+    min-width: max-content;
+  }
+
+  .social-brand span {
+    font-size: 22px;
+  }
+
+  .social-sidebar button,
+  .social-sidebar > a:not(.social-brand) {
+    min-width: max-content;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .social-main {
+    padding: 24px 14px 80px;
+  }
+
+  .social-header,
+  .welcome-card,
+  .card-heading,
+  .post-list article,
+  .schedule-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .connection {
+    border-radius: 12px;
+  }
+
+  .metric-grid,
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .post-actions {
+    margin-top: 10px;
+  }
+
+  .assistant-input {
+    grid-template-columns: 1fr;
+  }
+}

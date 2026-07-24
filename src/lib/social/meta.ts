@@ -1,5 +1,12 @@
+import {
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
+
 const graphVersion = process.env.META_GRAPH_VERSION || "v24.0";
 const graphBase = `https://graph.facebook.com/${graphVersion}`;
+const stateLifetimeMs = 15 * 60 * 1000;
 
 function appCredentials() {
   const appId = process.env.META_APP_ID;
@@ -13,6 +20,54 @@ function appCredentials() {
   }
 
   return { appId, appSecret, redirectUri };
+}
+
+export function createMetaState(userId: string) {
+  const { appSecret } = appCredentials();
+  const payload = Buffer.from(
+    JSON.stringify({
+      userId,
+      issuedAt: Date.now(),
+      nonce: randomBytes(18).toString("base64url"),
+    }),
+  ).toString("base64url");
+  const signature = createHmac("sha256", appSecret)
+    .update(payload)
+    .digest("base64url");
+
+  return `${payload}.${signature}`;
+}
+
+export function verifyMetaState(state: string, userId: string) {
+  const { appSecret } = appCredentials();
+  const [payload, signature, extra] = state.split(".");
+  if (!payload || !signature || extra) return false;
+
+  const expectedSignature = createHmac("sha256", appSecret)
+    .update(payload)
+    .digest("base64url");
+  const received = Buffer.from(signature);
+  const expected = Buffer.from(expectedSignature);
+  if (
+    received.length !== expected.length ||
+    !timingSafeEqual(received, expected)
+  ) {
+    return false;
+  }
+
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as { userId?: string; issuedAt?: number };
+    return (
+      decoded.userId === userId &&
+      typeof decoded.issuedAt === "number" &&
+      decoded.issuedAt <= Date.now() &&
+      Date.now() - decoded.issuedAt <= stateLifetimeMs
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function metaLoginUrl(state: string) {

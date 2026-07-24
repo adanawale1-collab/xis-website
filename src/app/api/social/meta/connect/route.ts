@@ -1,8 +1,6 @@
-import { randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { requireSocialRole } from "@/lib/social/auth";
-import { metaLoginUrl } from "@/lib/social/meta";
+import { createMetaState, metaLoginUrl } from "@/lib/social/meta";
 
 export async function GET() {
   const access = await requireSocialRole(["owner"]);
@@ -11,15 +9,7 @@ export async function GET() {
   }
 
   try {
-    const state = randomBytes(32).toString("base64url");
-    const cookieStore = await cookies();
-    cookieStore.set("xis_meta_oauth_state", state, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 10 * 60,
-    });
+    const state = createMetaState(access.user.id);
     return NextResponse.redirect(metaLoginUrl(state));
   } catch (error) {
     const message =

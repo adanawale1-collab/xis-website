@@ -1,8 +1,12 @@
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { requireSocialRole } from "@/lib/social/auth";
 import { encryptSecret } from "@/lib/social/crypto";
-import { exchangeMetaCode, getMetaPages, getMetaUserId } from "@/lib/social/meta";
+import {
+  exchangeMetaCode,
+  getMetaPages,
+  getMetaUserId,
+  verifyMetaState,
+} from "@/lib/social/meta";
 
 function dashboardUrl(message: string, isError = false) {
   const key = isError ? "meta_error" : "meta_success";
@@ -18,9 +22,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(dashboardUrl(String(access.error), true));
   }
 
-  const cookieStore = await cookies();
-  const expectedState = cookieStore.get("xis_meta_oauth_state")?.value;
-  cookieStore.delete("xis_meta_oauth_state");
   const state = request.nextUrl.searchParams.get("state");
   const code = request.nextUrl.searchParams.get("code");
   const metaError = request.nextUrl.searchParams.get("error_description");
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   if (metaError) {
     return NextResponse.redirect(dashboardUrl(metaError, true));
   }
-  if (!state || !expectedState || state !== expectedState || !code) {
+  if (!state || !verifyMetaState(state, access.user.id) || !code) {
     return NextResponse.redirect(
       dashboardUrl("Meta xaqiijintiisa lama hubin. Dib u bilow xiriirka.", true),
     );

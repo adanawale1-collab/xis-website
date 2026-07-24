@@ -1,0 +1,19 @@
+.member-heading{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.membership-id{font-size:18px!important}
+.member-card-wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:24px;margin-top:30px}
+.membership-card{overflow:hidden;border-radius:22px;color:#fff;background:linear-gradient(135deg,#05395d 0%,#087fba 65%,#34a9e0 100%);box-shadow:0 24px 55px rgba(5,57,93,.24)}
+.membership-card-top{display:flex;align-items:center;gap:16px;padding:22px 26px;border-bottom:1px solid rgba(255,255,255,.2)}
+.membership-card-top img{width:70px;height:70px;background:#fff;border-radius:50%;padding:3px}
+.membership-card-top span,.membership-card small{font-size:10px;font-weight:900;letter-spacing:.12em;color:#cfeafa;display:block}
+.membership-card-top h2{font-size:20px;margin:5px 0}
+.membership-card-body{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:28px}
+.membership-card h3{font-size:28px;margin:6px 0 22px}
+.card-number{font-size:25px;font-weight:900;letter-spacing:.08em;color:#d8a91f;margin:7px 0 22px}
+.card-details{display:flex;gap:36px}.card-details span{font-weight:800}
+.qr-box{background:#fff;border-radius:14px;padding:10px;text-align:center;color:#05395d}
+.qr-box img{display:block;width:150px;height:150px}.qr-box small{color:#05395d;margin-top:4px}
+.membership-card-footer{display:flex;justify-content:space-between;padding:14px 28px;background:rgba(0,0,0,.16);font-weight:900}
+.member-info p{color:#607383}
+@media(max-width:900px){.member-card-wrap{grid-template-columns:1fr}}
+@media(max-width:600px){.member-heading{align-items:flex-start;flex-direction:column}.membership-card-body{grid-template-columns:1fr}.qr-box{width:max-content}.card-details{display:grid;gap:15px}}
+.member-quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.profile-form{max-width:760px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.profile-form label{font-weight:800;font-size:13px}.profile-form input{display:block;width:100%;margin-top:7px;padding:13px;border:1px solid #c9d9e2;border-radius:8px}.profile-form .notice,.profile-form button{grid-column:1/-1}.notifications{margin-top:24px}.notifications article{display:flex;justify-content:space-between;gap:20px;padding:15px;border-bottom:1px solid var(--line);cursor:pointer}.notifications article.unread{border-left:4px solid var(--blue);background:#eef8fc}.notifications p{margin:5px 0;color:var(--muted)}.vote-election{margin-bottom:20px}.vote-code-box{display:flex;align-items:center;gap:18px;margin:18px 0}.vote-code-box strong{font-size:30px;letter-spacing:.25em;color:var(--navy)}.vote-candidates{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.vote-candidates article{border:1px solid var(--line);border-radius:12px;padding:15px}.vote-candidates img,.vote-candidates .candidate-placeholder{width:100%;height:170px;object-fit:cover}@media(max-width:700px){.profile-form,.vote-candidates{grid-template-columns:1fr}.notifications article{display:block}}

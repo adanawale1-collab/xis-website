@@ -1,0 +1,12 @@
+create sequence if not exists public.membership_number_seq start with 1 increment by 1;
+alter table public.profiles add column if not exists membership_number text unique, add column if not exists membership_issued_at timestamptz, add column if not exists membership_card_token uuid unique;
+create or replace function private.assign_membership_identity() returns trigger language plpgsql security invoker set search_path='' as $$ begin if new.membership_status='verified' and new.membership_number is null then new.membership_number:='XIS-'||extract(year from current_date)::int||'-'||lpad(nextval('public.membership_number_seq')::text,6,'0');new.membership_issued_at:=now();new.membership_card_token:=gen_random_uuid();end if;return new;end $$;
+revoke all on function private.assign_membership_identity() from public,anon,authenticated;
+drop trigger if exists assign_membership_identity on public.profiles;
+create trigger assign_membership_identity before insert or update of membership_status on public.profiles for each row execute function private.assign_membership_identity();
+update public.profiles set membership_number='XIS-'||extract(year from current_date)::int||'-'||lpad(nextval('public.membership_number_seq')::text,6,'0'),membership_issued_at=now(),membership_card_token=gen_random_uuid() where membership_status='verified' and membership_number is null;
+create or replace function public.verify_membership_card(card_token uuid) returns table(full_name text,membership_number text,membership_status text,country text,region text,membership_issued_at timestamptz) language sql stable security definer set search_path='' as $$ select p.full_name,p.membership_number,p.membership_status,p.country,nullif(p.region,''),p.membership_issued_at from public.profiles p where p.membership_card_token=card_token and p.membership_status='verified' limit 1 $$;
+revoke all on function public.verify_membership_card(uuid) from public,anon,authenticated;
+grant execute on function public.verify_membership_card(uuid) to anon,authenticated;
+revoke update on table public.profiles from authenticated;
+grant update(full_name,date_of_birth,phone,country,city,region,occupation,education_level,avatar_path) on table public.profiles to authenticated;

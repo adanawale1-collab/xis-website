@@ -83,6 +83,9 @@ export async function GET(request: NextRequest) {
       ),
     );
   } catch (error) {
+    console.error("[meta/callback] Facebook connection failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return NextResponse.redirect(
       dashboardUrl(
         error instanceof Error ? error.message : "Meta connection wuu fashilmay.",

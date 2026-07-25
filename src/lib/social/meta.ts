@@ -154,6 +154,16 @@ export async function getMetaPages(userToken: string): Promise<MetaPage[]> {
   });
   const pagePayload = await pageResponse.json();
   if (!pageResponse.ok || !pagePayload.id || !pagePayload.access_token) {
+    console.error("[meta/pages] Configured Page lookup failed", {
+      pageId,
+      status: pageResponse.status,
+      hasPageId: Boolean(pagePayload.id),
+      hasPageAccessToken: Boolean(pagePayload.access_token),
+      errorCode: pagePayload.error?.code,
+      errorSubcode: pagePayload.error?.error_subcode,
+      errorType: pagePayload.error?.type,
+      errorMessage: pagePayload.error?.message,
+    });
     const detail =
       pagePayload.error?.message ||
       "Page-ka XIS lagama helin access token la oggolaaday.";

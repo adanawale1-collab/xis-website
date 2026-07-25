@@ -44,7 +44,8 @@ export async function POST(request: Request) {
       const result = await verification.json() as { success?: boolean };
       if (!result.success) return NextResponse.json({ error: "Xaqiijinta amniga CAPTCHA ma guulaysan. Mar kale isku day." }, { status: 400 });
     }
-    const response = await fetch(`${supabaseUrl}/auth/v1/signup?redirect_to=${encodeURIComponent("https://xis-website-psi.vercel.app/login")}`, {
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://xis.so").replace(/\/$/, "");
+    const response = await fetch(`${supabaseUrl}/auth/v1/signup?redirect_to=${encodeURIComponent(`${siteUrl}/login`)}`, {
       method: "POST",
       headers: { apikey: publishableKey, "Content-Type": "application/json" },
       body: JSON.stringify({

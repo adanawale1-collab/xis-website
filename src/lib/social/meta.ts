@@ -147,7 +147,7 @@ export async function getMetaPages(userToken: string): Promise<MetaPage[]> {
 
   const pageParams = new URLSearchParams({
     access_token: userToken,
-    fields: "id,name,access_token,tasks",
+    fields: "id,name,access_token",
   });
   const pageResponse = await fetch(`${graphBase}/${pageId}?${pageParams}`, {
     cache: "no-store",

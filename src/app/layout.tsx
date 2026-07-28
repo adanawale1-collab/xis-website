@@ -1,4 +1,4 @@
-import type { Metadata,Viewport } from "next";import "./globals.css";import {Header,Footer} from "@/components/SiteShell";
-export const metadata:Metadata={title:{default:"XIS | Xisbiga Isbeddel-doonka Soomaaliyeed",template:"%s | XIS"},description:"Mareegta rasmiga ah ee Xisbiga Isbeddel-doonka Soomaaliyeed.",metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL||"https://xis.so")};
+import type { Metadata,Viewport } from "next";import "./globals.css";import {Header,Footer} from "@/components/SiteShell";import {PwaServiceWorker} from "@/components/PwaInstall";
+export const metadata:Metadata={title:{default:"XIS | Somali Reform Party",template:"%s | XIS"},description:"The official website of the Somali Reform Party (XIS).",metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL||"https://xis.so"),manifest:"/manifest.webmanifest",applicationName:"XIS",appleWebApp:{capable:true,statusBarStyle:"black-translucent",title:"XIS"},icons:{icon:[{url:"/icons/xis-192.png",sizes:"192x192",type:"image/png"},{url:"/icons/xis-512.png",sizes:"512x512",type:"image/png"}],apple:"/icons/xis-192.png"}};
 export const viewport:Viewport={colorScheme:"light",themeColor:"#05395d"};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="so"><body><Header/>{children}<Footer/></body></html>}
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body><PwaServiceWorker/><Header/>{children}<Footer/></body></html>}

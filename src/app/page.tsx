@@ -1,6 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
-import { pillars, regions, stats } from "@/data/site";
+
+const regions = [
+  "Banaadir",
+  "Galmudug",
+  "Puntland",
+  "Jubbaland",
+  "Hirshabelle",
+  "South West State",
+  "North East State",
+];
 
 export default function Home() {
   return (
@@ -8,34 +17,53 @@ export default function Home() {
       <div className="hero">
         <div className="container hero-grid">
           <div>
-            <div className="eyebrow">Awoodda dhalinyarada · Mustaqbalka dalka</div>
-            <h1>Isbeddelku adiga ayuu kaa bilaabmaa.</h1>
+            <div className="eyebrow">Unity · Justice · Real change</div>
+            <h1>Real change starts with you.</h1>
             <p>
-              Ku biir dhaqdhaqaaq Soomaaliyeed oo casri ah, hufan, kana
-              shaqaynaya in qof kasta codkiisu yeesho awood dhab ah—gudaha
-              dalka iyo qurba-joogtaba.
+              The Somali Reform Party (XIS) is a modern, democratic and
+              inclusive movement open to Somalis in every country.
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-primary" href="/join">Xubin noqo</Link>
-              <Link className="btn btn-outline" href="/manifesto">Akhri barnaamijka</Link>
+              <Link className="btn btn-primary" href="/join">Become a member</Link>
+              <Link className="btn btn-outline" href="/login">Member sign in</Link>
             </div>
           </div>
           <div className="seal-frame">
-            <Image className="seal" src="/xis-app-icon.png" alt="Astaanta XIS" width={1254} height={1254} priority />
+            <Image className="seal" src="/xis-app-icon.png" alt="XIS logo" width={1254} height={1254} priority />
           </div>
         </div>
       </div>
-      <div className="container stats">
-        {stats.map((stat) => <div className="stat" key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
-      </div>
       <section>
         <div className="container">
-          <div className="section-head"><div className="eyebrow">Tiirarka isbeddelka</div><h2>Qorshe ku dhisan fursad, aqoon iyo caddaalad</h2><p>Waxaan siyaasadda ka dhigaynaa adeeg dadweyne oo natiijo la cabbiri karo leh.</p></div>
-          <div className="cards">{pillars.map((pillar) => <article className="card" key={pillar.icon}><span className="number">{pillar.icon}</span><h3>{pillar.title}</h3><p>{pillar.body}</p></article>)}</div>
+          <div className="section-head">
+            <div className="eyebrow">Vision and mission</div>
+            <h2>A fair, united and prosperous Somalia.</h2>
+            <p>We work for accountable government, equal citizenship, independent justice, jobs, quality education, technology and meaningful participation by youth, women and the diaspora.</p>
+          </div>
+          <div className="cards">
+            <article className="card"><h3>Membership</h3><p>Somalis aged 15 and over may join from anywhere in the world through secure digital registration.</p></article>
+            <article className="card"><h3>Internal democracy</h3><p>Verified members elect party leaders and candidates under one-member-one-vote rules.</p></article>
+            <article className="card"><h3>Transparency</h3><p>Public schedules, turnout and certified results support accountability.</p></article>
+            <article className="card"><h3>Security</h3><p>Role-based access, audit logs, anonymous ballots and one-time codes protect voting.</p></article>
+          </div>
         </div>
       </section>
-      <section className="band"><div className="container"><div className="section-head"><div className="eyebrow">Laamaha XIS</div><h2>Hal xisbi, 7 Maamul Goboleed</h2></div><div className="region-grid">{regions.map((region) => <div className="region" key={region}>{region}</div>)}</div></div></section>
-      <section><div className="container"><div className="cta"><div><h2>Noqo qayb ka mid ah isbeddelka</h2><p>Xubin kasta wuxuu xaq u leeyahay ka-qaybgal, cod iyo fursad hoggaamineed.</p></div><Link className="btn" style={{ background: "white", color: "#087fba" }} href="/join">Is-diiwaangeli hadda</Link></div></div></section>
+      <section className="band">
+        <div className="container">
+          <div className="section-head"><div className="eyebrow">Federal member states</div><h2>Connected across Somalia and the diaspora</h2></div>
+          <div className="region-grid">{regions.map((region) => <div className="region" key={region}>{region}</div>)}</div>
+        </div>
+      </section>
+      <section>
+        <div className="container cta">
+          <div><h2>Explore XIS</h2><p>View candidates, leadership, branches, documents and election results.</p></div>
+          <div className="hero-actions">
+            <Link className="btn btn-primary" href="/candidates">Candidates</Link>
+            <Link className="btn btn-outline" href="/leadership">Leadership</Link>
+            <Link className="btn btn-outline" href="/elections">Elections</Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

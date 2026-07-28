@@ -5,7 +5,7 @@ import "./social-media.css";
 
 export const metadata = {
   title: "AI Social Media",
-  description: "Maamulka qoraallada Facebook iyo website-ka XIS.",
+  description: "Manage XIS Facebook and website content.",
 };
 
 export default async function SocialMediaPage() {

@@ -203,3 +203,43 @@ export async function publishFacebookPost(input: {
   }
   return String(payload.post_id || payload.id);
 }
+
+export async function updateFacebookPost(input: {
+  postId: string;
+  pageToken: string;
+  message: string;
+}) {
+  const body = new URLSearchParams({
+    access_token: input.pageToken,
+    message: input.message,
+  });
+  const response = await fetch(`${graphBase}/${input.postId}`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body,
+    cache: "no-store",
+  });
+  const payload = await response.json();
+  if (!response.ok || payload.success !== true) {
+    throw new Error(
+      payload.error?.message || "Qoraalka Facebook lama beddeli karin.",
+    );
+  }
+}
+
+export async function deleteFacebookPost(input: {
+  postId: string;
+  pageToken: string;
+}) {
+  const params = new URLSearchParams({ access_token: input.pageToken });
+  const response = await fetch(`${graphBase}/${input.postId}?${params}`, {
+    method: "DELETE",
+    cache: "no-store",
+  });
+  const payload = await response.json();
+  if (!response.ok || payload.success !== true) {
+    throw new Error(
+      payload.error?.message || "Qoraalka Facebook lama tirtiri karin.",
+    );
+  }
+}

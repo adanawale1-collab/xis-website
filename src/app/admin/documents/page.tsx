@@ -66,7 +66,7 @@ export default function DocumentsAdmin() {
       bucket = isPublic ? "public-media" : "private-documents",
       s = createClient();
     if (!file?.size) {
-      setMessage("Fadlan dooro dukumenti.");
+      setMessage("Please select a document.");
       return;
     }
     if (
@@ -75,10 +75,10 @@ export default function DocumentsAdmin() {
         file.type,
       )
     ) {
-      setMessage("Geli PDF/JPEG/PNG/WebP ka yar 10MB.");
+      setMessage("Upload a PDF, JPEG, PNG, or WebP file smaller than 10MB.");
       return;
     }
-    setMessage("Dukumentiga waa la gelinayaa…");
+    setMessage("Uploading document…");
     const path = `documents/${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase() || "pdf"}`;
     const { error: uploadError } = await s.storage
       .from(bucket)
@@ -106,7 +106,7 @@ export default function DocumentsAdmin() {
       return;
     }
     form.reset();
-    setMessage("Dukumentiga waa la kaydiyey.");
+    setMessage("Document saved.");
     await load();
   }
   async function openDoc(d: Doc) {
@@ -129,7 +129,7 @@ export default function DocumentsAdmin() {
       );
   }
   async function remove(d: Doc) {
-    if (!confirm(`Ma tirtirtaa “${d.title_so}”?`)) return;
+    if (!confirm(`Delete “${d.title_so}”?`)) return;
     const s = createClient(),
       { error } = await s.from("documents").delete().eq("id", d.id);
     if (error) {
@@ -137,7 +137,7 @@ export default function DocumentsAdmin() {
       return;
     }
     await s.storage.from(d.storage_bucket).remove([d.file_path]);
-    setMessage("Dukumentiga waa la tirtiray.");
+    setMessage("Document deleted.");
     await load();
   }
   async function logout() {
@@ -146,68 +146,68 @@ export default function DocumentsAdmin() {
   }
   if (loading)
     return (
-      <main className="admin-state">Dukumentiyada ayaa la soo qaadayaa…</main>
+      <main className="admin-state">Loading documents…</main>
     );
   if (!allowed)
     return (
       <main className="admin-state">
-        <h1>Gelitaan lama oggola</h1>
+        <h1>Access denied</h1>
       </main>
     );
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
         <h2>XIS Admin</h2>
-        <Link href="/admin">Doorashooyinka</Link>
-        <Link href="/admin/members">Xubnaha</Link>
-        <Link href="/admin/users">Awoodaha Users</Link>
-        <Link href="/admin/candidates">Musharrixiinta</Link>
-        <Link href="/admin/leaders">Hoggaanka</Link>
-        <Link href="/admin/news">Wararka</Link>
-        <strong>Dukumentiyada</strong>
+        <Link href="/admin">Elections</Link>
+        <Link href="/admin/members">Members</Link>
+        <Link href="/admin/users">User Roles &amp; Permissions</Link>
+        <Link href="/admin/candidates">Candidates</Link>
+        <Link href="/admin/leaders">Leadership</Link>
+        <Link href="/admin/news">News</Link>
+        <strong>Documents</strong>
         <button className="admin-logout" onClick={logout}>
-          Ka bax
+          Sign out
         </button>
       </aside>
       <div className="admin-main">
         <div className="admin-heading">
           <div>
-            <div className="eyebrow">Dashboard-ka maamulka</div>
-            <h1>Maamulka dukumentiyada</h1>
+            <div className="eyebrow">Admin dashboard</div>
+            <h1>Document management</h1>
           </div>
           <Link className="btn btn-outline" href="/documents">
-            Maktabadda dadweynaha
+            Public library
           </Link>
         </div>
         {message && <div className="admin-message">{message}</div>}
         <section className="admin-grid">
           <form className="admin-card" onSubmit={upload}>
-            <h2>Geli dukumenti</h2>
+            <h2>Upload document</h2>
             <label>
-              Cinwaanka
+              Title
               <input name="title_so" required />
             </label>
             <label>
-              Qaybta
+              Category
               <select name="category">
-                <option>Dastuur</option>
-                <option>Barnaamij Siyaasadeed</option>
-                <option>Xeer Doorasho</option>
-                <option>Warbixin</option>
-                <option>Maaliyad</option>
-                <option>Kulamo</option>
-                <option>Kale</option>
+                <option>Constitution</option>
+                <option>Political Programme</option>
+                <option>Election Rules</option>
+                <option>Report</option>
+                <option>Finance</option>
+                <option>Meetings</option>
+                <option>Other</option>
               </select>
             </label>
             <label>
-              Cidda arki karta
+              Visibility
               <select name="visibility">
-                <option value="public">Dadweynaha</option>
-                <option value="private">Maamulka keliya</option>
+                <option value="public">Public</option>
+                <option value="private">Administrators only</option>
               </select>
             </label>
             <label>
-              Faylka
+              File
               <input
                 name="file"
                 type="file"
@@ -215,13 +215,13 @@ export default function DocumentsAdmin() {
                 required
               />
             </label>
-            <button className="btn btn-primary">Geli dukumentiga</button>
+            <button className="btn btn-primary">Upload document</button>
           </form>
           <div className="admin-card">
-            <h2>Dukumentiyada ({docs.length})</h2>
+            <h2>Documents ({docs.length})</h2>
             <div className="document-admin-list">
               {docs.length === 0 ? (
-                <p>Wali dukumenti lama gelin.</p>
+                <p>No documents have been added yet.</p>
               ) : (
                 docs.map((d) => (
                   <article key={d.id}>
@@ -236,7 +236,7 @@ export default function DocumentsAdmin() {
                         <button className="approve" onClick={() => openDoc(d)}>
                           Fur
                         </button>
-                        <button onClick={() => remove(d)}>Tirtir</button>
+                        <button onClick={() => remove(d)}>Delete</button>
                       </div>
                     </div>
                   </article>

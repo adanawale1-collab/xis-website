@@ -16,7 +16,7 @@ type Candidate = {
   status: string;
 };
 const regions = [
-  { id: 1, name: "Gobolka Banaadir" },
+  { id: 1, name: "Banaadir" },
   { id: 2, name: "Galmudug" },
   { id: 3, name: "Puntland" },
   { id: 4, name: "Jubbaland" },
@@ -61,7 +61,7 @@ export default function CandidatesAdmin() {
         "id,full_name,position_so,region_id,biography_so,manifesto_so,photo_path,video_url,status",
       )
       .order("created_at", { ascending: false });
-    if (error) setMessage(`Xogta lama soo qaadi karin: ${error.message}`);
+    if (error) setMessage(`Unable to load data: ${error.message}`);
     setCandidates((data || []) as Candidate[]);
     setLoading(false);
   }, []);
@@ -76,14 +76,14 @@ export default function CandidatesAdmin() {
       file = values.get("photo") as File,
       supabase = createClient();
     let photoPath: string | null = null;
-    setMessage("Musharraxa waa la kaydinayaa…");
+    setMessage("Saving candidate…");
     if (file?.size) {
       if (file.size > 5 * 1024 * 1024) {
-        setMessage("Sawirku waa inuu ka yar yahay 5MB.");
+        setMessage("The image must be smaller than 5MB.");
         return;
       }
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        setMessage("Sawirka JPEG, PNG ama WebP keliya geli.");
+        setMessage("Please upload a JPEG, PNG, or WebP image.");
         return;
       }
       const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -92,7 +92,7 @@ export default function CandidatesAdmin() {
         .from("public-media")
         .upload(photoPath, file, { contentType: file.type });
       if (error) {
-        setMessage(`Sawirka lama gelin: ${error.message}`);
+        setMessage(`Unable to upload image: ${error.message}`);
         return;
       }
     }
@@ -111,11 +111,11 @@ export default function CandidatesAdmin() {
     if (error) {
       if (photoPath)
         await supabase.storage.from("public-media").remove([photoPath]);
-      setMessage(`Musharraxa lama kaydin: ${error.message}`);
+      setMessage(`Unable to save candidate: ${error.message}`);
       return;
     }
     form.reset();
-    setMessage("Musharraxa waa lagu daray.");
+    setMessage("Candidate added.");
     await load();
   }
   async function setStatus(id: string, status: string) {
@@ -124,32 +124,32 @@ export default function CandidatesAdmin() {
       .update({ status })
       .eq("id", id);
     if (error) {
-      setMessage(`Xaaladda lama beddelin: ${error.message}`);
+      setMessage(`Unable to change status: ${error.message}`);
       return;
     }
     setMessage(
       status === "published"
-        ? "Musharraxa waa la daabacay."
-        : "Musharraxa waa la qariyey.",
+        ? "Candidate published."
+        : "Candidate hidden.",
     );
     await load();
   }
   async function remove(candidate: Candidate) {
-    if (!confirm(`Ma hubtaa inaad tirtirto ${candidate.full_name}?`)) return;
+    if (!confirm(`Are you sure you want to delete ${candidate.full_name}?`)) return;
     const supabase = createClient();
     const { error } = await supabase
       .from("candidates")
       .delete()
       .eq("id", candidate.id);
     if (error) {
-      setMessage(`Lama tirtirin: ${error.message}`);
+      setMessage(`Could not delete: ${error.message}`);
       return;
     }
     if (candidate.photo_path)
       await supabase.storage
         .from("public-media")
         .remove([candidate.photo_path]);
-    setMessage("Musharraxa waa la tirtiray.");
+    setMessage("Candidate deleted.");
     await load();
   }
   async function logout() {
@@ -164,59 +164,59 @@ export default function CandidatesAdmin() {
   }
   if (loading)
     return (
-      <main className="admin-state">Musharrixiinta ayaa la soo qaadayaa…</main>
+      <main className="admin-state">Loading candidates…</main>
     );
   if (!allowed)
     return (
       <main className="admin-state">
-        <h1>Gelitaan lama oggola</h1>
+        <h1>Access denied</h1>
       </main>
     );
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
         <h2>XIS Admin</h2>
-        <Link href="/admin">Doorashooyinka</Link>
-        <Link href="/admin/members">Xubnaha</Link>
-        <Link href="/admin/users">Awoodaha Users</Link>
-        <strong>Musharrixiinta</strong>
-        <Link href="/admin/leaders">Hoggaanka</Link>
-        <Link href="/admin/news">Wararka</Link>
-        <Link href="/admin/documents">Dukumentiyada</Link>
+        <Link href="/admin">Elections</Link>
+        <Link href="/admin/members">Members</Link>
+        <Link href="/admin/users">User Roles &amp; Permissions</Link>
+        <strong>Candidates</strong>
+        <Link href="/admin/leaders">Leadership</Link>
+        <Link href="/admin/news">News</Link>
+        <Link href="/admin/documents">Documents</Link>
         <button className="admin-logout" onClick={logout}>
-          Ka bax
+          Sign out
         </button>
       </aside>
       <div className="admin-main">
         <div className="admin-heading">
           <div>
-            <div className="eyebrow">Dashboard-ka maamulka</div>
-            <h1>Maamulka musharrixiinta</h1>
+            <div className="eyebrow">Admin dashboard</div>
+            <h1>Candidate management</h1>
           </div>
           <Link className="btn btn-outline" href="/candidates">
-            Eeg bogga dadweynaha
+            View public page
           </Link>
         </div>
         {message && <div className="admin-message">{message}</div>}
         <section className="admin-grid">
           <form className="admin-card" onSubmit={createCandidate}>
-            <h2>Ku dar musharrax</h2>
+            <h2>Add candidate</h2>
             <label>
-              Magaca buuxa
+              Full name
               <input name="full_name" required />
             </label>
             <label>
-              Jagada uu u tartamayo
+              Position sought
               <input
                 name="position_so"
                 required
-                placeholder="Tusaale: Guddoomiyaha XIS"
+                placeholder="Example: XIS Chairperson"
               />
             </label>
             <label>
-              Maamul Goboleed
+              Federal Member State
               <select name="region_id" defaultValue="">
-                <option value="">Qaran / Qurba-joog</option>
+                <option value="">National / Diaspora</option>
                 {regions.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
@@ -225,11 +225,11 @@ export default function CandidatesAdmin() {
               </select>
             </label>
             <label>
-              Taariikh nololeed
+              Biography
               <textarea name="biography_so" rows={3} />
             </label>
             <label>
-              Barnaamijka musharraxa
+              Candidate manifesto
               <textarea name="manifesto_so" rows={4} />
             </label>
             <label>
@@ -237,7 +237,7 @@ export default function CandidatesAdmin() {
               <input name="video_url" type="url" placeholder="https://…" />
             </label>
             <label>
-              Sawirka musharraxa
+              Candidate photo
               <input
                 name="photo"
                 type="file"
@@ -245,18 +245,18 @@ export default function CandidatesAdmin() {
               />
             </label>
             <label>
-              Xaaladda
+              Status
               <select name="status" defaultValue="draft">
-                <option value="draft">Draft — qarsoon</option>
-                <option value="published">Daabac — dadweynaha</option>
+                <option value="draft">Draft — hidden</option>
+                <option value="published">Published — public</option>
               </select>
             </label>
-            <button className="btn btn-primary">Kaydi musharraxa</button>
+            <button className="btn btn-primary">Save candidate</button>
           </form>
           <div className="admin-card">
-            <h2>Musharrixiinta ({candidates.length})</h2>
+            <h2>Candidates ({candidates.length})</h2>
             {candidates.length === 0 ? (
-              <p>Wali musharrax lama gelin.</p>
+              <p>No candidates have been added yet.</p>
             ) : (
               <div className="candidate-admin-cards">
                 {candidates.map((c) => (
@@ -271,7 +271,7 @@ export default function CandidatesAdmin() {
                       <span>{c.position_so}</span>
                       <small>
                         {regions.find((r) => r.id === c.region_id)?.name ||
-                          "Qaran / Qurba-joog"}{" "}
+                          "National / Diaspora"}{" "}
                         · {c.status}
                       </small>
                       <div className="member-actions">
@@ -280,14 +280,14 @@ export default function CandidatesAdmin() {
                             className="approve"
                             onClick={() => setStatus(c.id, "published")}
                           >
-                            Daabac
+                            Publish
                           </button>
                         ) : (
                           <button onClick={() => setStatus(c.id, "draft")}>
-                            Qari
+                            Hide
                           </button>
                         )}
-                        <button onClick={() => remove(c)}>Tirtir</button>
+                        <button onClick={() => remove(c)}>Delete</button>
                       </div>
                     </div>
                   </article>

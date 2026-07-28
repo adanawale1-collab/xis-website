@@ -49,7 +49,7 @@ export default function MembersAdmin() {
       .from("profiles")
       .select("id,full_name,phone,country,city,region,role,membership_status,membership_number,created_at")
       .order("created_at", { ascending: false });
-    if (error) setMessage(`Xogta lama soo qaadi karin: ${error.message}`);
+    if (error) setMessage(`Unable to load data: ${error.message}`);
     setMembers((data || []) as Member[]);
     setLoading(false);
   }, []);
@@ -70,18 +70,18 @@ export default function MembersAdmin() {
   );
 
   async function setStatus(member: Member, status: string) {
-    const label = status === "verified" ? "xaqiijiso" : status === "rejected" ? "diido" : "hakiso";
-    if (!confirm(`Ma hubtaa inaad ${label} ${member.full_name}?`)) return;
-    setMessage("Isbeddelka waa la kaydinayaa…");
+    const label = status === "verified" ? "verify" : status === "rejected" ? "reject" : "suspend";
+    if (!confirm(`Are you sure you want to ${label} ${member.full_name}?`)) return;
+    setMessage("Saving changes…");
     const { error } = await createClient().rpc("admin_set_membership_status", {
       p_member_id: member.id,
       p_status: status,
     });
     if (error) {
-      setMessage(`Isbeddelku ma hirgelin: ${error.message}`);
+      setMessage(`Changes could not be saved: ${error.message}`);
       return;
     }
-    setMessage(`${member.full_name}: xaaladda waa la beddelay.`);
+    setMessage(`${member.full_name}: status updated.`);
     await load();
   }
 
@@ -90,12 +90,12 @@ export default function MembersAdmin() {
     location.href = "/";
   }
 
-  if (loading) return <main className="admin-state">Xubnaha ayaa la soo qaadayaa…</main>;
+  if (loading) return <main className="admin-state">Loading members…</main>;
   if (!allowed)
     return (
       <main className="admin-state">
-        <h1>Gelitaan lama oggola</h1>
-        <p>Qaybtan waxaa geli kara maamulka sare oo keliya.</p>
+        <h1>Access denied</h1>
+        <p>Only senior administrators can access this section.</p>
       </main>
     );
 
@@ -103,57 +103,57 @@ export default function MembersAdmin() {
     <main className="admin-shell">
       <aside className="admin-sidebar">
         <h2>XIS Admin</h2>
-        <Link href="/admin">Doorashooyinka</Link>
-        <strong>Xubnaha</strong>
-        <Link href="/admin/users">Awoodaha Users</Link>
-        <Link href="/admin/regions">Laamaha</Link>
+        <Link href="/admin">Elections</Link>
+        <strong>Members</strong>
+        <Link href="/admin/users">User Roles &amp; Permissions</Link>
+        <Link href="/admin/regions">Branches</Link>
         <Link href="/admin/audit">Audit Logs</Link>
-        <Link href="/admin/candidates">Musharrixiinta</Link>
-        <Link href="/admin/leaders">Hoggaanka</Link>
-        <Link href="/admin/news">Wararka</Link>
-        <Link href="/admin/documents">Dukumentiyada</Link>
-        <button className="admin-logout" onClick={logout}>Ka bax</button>
+        <Link href="/admin/candidates">Candidates</Link>
+        <Link href="/admin/leaders">Leadership</Link>
+        <Link href="/admin/news">News</Link>
+        <Link href="/admin/documents">Documents</Link>
+        <button className="admin-logout" onClick={logout}>Sign out</button>
       </aside>
       <div className="admin-main">
         <div className="admin-heading">
           <div>
-            <div className="eyebrow">Dashboard-ka maamulka</div>
-            <h1>Maamulka xubnaha</h1>
+            <div className="eyebrow">Admin dashboard</div>
+            <h1>Member management</h1>
           </div>
-          <Link className="btn btn-outline" href="/admin">Doorashooyinka</Link>
+          <Link className="btn btn-outline" href="/admin">Elections</Link>
         </div>
         {message && <div className="admin-message">{message}</div>}
         <div className="member-metrics">
-          <div><strong>{members.length}</strong><span>Dhammaan</span></div>
-          <div><strong>{members.filter((m) => m.membership_status === "pending").length}</strong><span>Sugaya</span></div>
-          <div><strong>{members.filter((m) => m.membership_status === "verified").length}</strong><span>La xaqiijiyey</span></div>
+          <div><strong>{members.length}</strong><span>Total</span></div>
+          <div><strong>{members.filter((m) => m.membership_status === "pending").length}</strong><span>Pending</span></div>
+          <div><strong>{members.filter((m) => m.membership_status === "verified").length}</strong><span>Verified</span></div>
         </div>
         <div className="member-toolbar">
-          <input aria-label="Raadi xubnaha" placeholder="Magac, telefoon ama lambar ku raadi…" value={search} onChange={(event) => setSearch(event.target.value)} />
-          <select aria-label="Kala saar xaaladda" value={filter} onChange={(event) => setFilter(event.target.value)}>
-            <option value="all">Dhammaan xaaladaha</option>
-            <option value="pending">Sugaya</option>
-            <option value="verified">La xaqiijiyey</option>
-            <option value="rejected">La diiday</option>
-            <option value="suspended">La hakiyey</option>
+          <input aria-label="Search members" placeholder="Search by name, phone, or membership number…" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <select aria-label="Filter by status" value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="verified">Verified</option>
+            <option value="rejected">Rejected</option>
+            <option value="suspended">Suspended</option>
           </select>
         </div>
         <div className="member-list">
-          {visible.length === 0 ? <div className="admin-card">Xubno ku habboon raadinta lama helin.</div> : visible.map((member) => (
+          {visible.length === 0 ? <div className="admin-card">No members match your search.</div> : visible.map((member) => (
             <article className="member-row" key={member.id}>
               <div className="member-info">
                 <strong>{member.full_name}</strong>
-                <span>{member.phone || "Telefoon lama gelin"} · {member.city || "Magaalo lama gelin"}, {member.country || "Waddan lama gelin"}</span>
-                <small>{member.region || "Qurba-joog / Maamul Goboleed lama dooran"} · {new Date(member.created_at).toLocaleDateString()}</small>
+                <span>{member.phone || "No phone number"} · {member.city || "No city"}, {member.country || "No country"}</span>
+                <small>{member.region || "Diaspora / no federal member state selected"} · {new Date(member.created_at).toLocaleDateString()}</small>
               </div>
               <div className="member-identity">
                 <span className={`member-status ${member.membership_status}`}>{member.membership_status}</span>
-                <strong>{member.membership_number || "Lambar wali ma leh"}</strong>
+                <strong>{member.membership_number || "No membership number yet"}</strong>
               </div>
               <div className="member-actions">
-                {member.membership_status !== "verified" && <button className="approve" onClick={() => setStatus(member, "verified")}>Xaqiiji</button>}
-                {member.membership_status !== "rejected" && <button onClick={() => setStatus(member, "rejected")}>Diid</button>}
-                {member.membership_status === "verified" && <button onClick={() => setStatus(member, "suspended")}>Haki</button>}
+                {member.membership_status !== "verified" && <button className="approve" onClick={() => setStatus(member, "verified")}>Verify</button>}
+                {member.membership_status !== "rejected" && <button onClick={() => setStatus(member, "rejected")}>Reject</button>}
+                {member.membership_status === "verified" && <button onClick={() => setStatus(member, "suspended")}>Suspend</button>}
               </div>
             </article>
           ))}

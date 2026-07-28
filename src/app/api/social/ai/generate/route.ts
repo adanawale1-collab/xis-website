@@ -38,10 +38,11 @@ const outputSchema = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["title", "sourceType"],
+        required: ["title", "sourceType", "url"],
         properties: {
           title: { type: "string" },
           sourceType: { type: "string" },
+          url: { type: "string" },
         },
       },
     },
@@ -67,6 +68,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const topic =
     typeof body?.topic === "string" ? body.topic.trim().slice(0, 1000) : "";
+  const research = body?.research !== false;
   if (!topic) {
     return NextResponse.json(
       { error: "Mawduuca qoraalka geli." },
@@ -92,16 +94,18 @@ export async function POST(request: NextRequest) {
     ...(sources || []).map((source) => ({
       title: source.title,
       type: source.source_type,
+      url: source.source_url || "",
       content: String(source.content).slice(0, 12000),
     })),
     ...(publishedPosts || []).map((post) => ({
       title: post.title_so,
       type: "news",
+      url: "",
       content: `${post.excerpt_so || ""}\n${post.body_so || ""}`.slice(0, 6000),
     })),
   ];
 
-  if (!officialContext.length) {
+  if (!officialContext.length && !research) {
     return NextResponse.json(
       {
         error:
@@ -111,24 +115,29 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const system = `Waxaad tahay kaaliyaha qoraalka rasmiga ah ee Xisbiga Isbeddel-doonka Soomaaliyeed (XIS).
-Ku qor Af-Soomaali cad, gaaban, sharaf leh oo rasmi ah.
-Isticmaal KELIYA xogta rasmiga ah ee lagu siiyay. Ha curin xaqiiqo, tiro, dhacdo, qof, taariikh ama ballanqaad aan sources-ka ku jirin.
-Haddii xogtu ku filnayn, ha buuxin meelaha bannaan; si cad u sheeg xogta maqan.
+  const system = `Waxaad tahay kaaliyaha cilmi-baarista iyo qoraalka rasmiga ah ee Xisbiga Isbeddel-doonka Soomaaliyeed (XIS).
+Ku qor Af-Soomaali cad, faahfaahsan, soo jiidasho leh, sharaf leh oo rasmi ah.
+Faham mowduuca, ka fikir dhinacyadiisa muhiimka ah, kadibna samee cilmi-baaris web oo ku saabsan xaqiiqooyinka cusub ee loo baahan yahay.
+Mudnaanta sii ilaha asalka ah iyo kuwa lagu kalsoon yahay: hay'adaha dowliga ah, Qaramada Midoobay, Bangiga Adduunka, cilmi-baaris jaamacadeed iyo warbaahin sumcad leh.
+Xogta XIS ee lagu siiyay u isticmaal aragtida iyo siyaasadda xisbiga; ha u bandhigin aragtida XIS sidii xaqiiqo madax-bannaan.
+Ha curin xaqiiqo, tiro, dhacdo, qof, taariikh ama ballanqaad. Xaqiiqo kasta oo dibadda laga keenay ha lahaato source URL sax ah.
+Sources-ka ku qor dhammaan ilaha muhiimka ah ee aad isticmaashay. Haddii xogtu is khilaafto ama aan la hubin, si cad u sheeg.
 Ka fogow aflagaado, nacayb, hanjabaad, qabiil/diin ku salaysan bartilmaameed, xog qofeed iyo eedayn aan caddayn lahayn.
 Post-ku ha yeesho hal fariin muhiim ah, cinwaan soo jiidasho leh iyo call-to-action aan khiyaano ahayn.
-Magaca XIS si dabiici ah ugu dar. Natiijadu waa draft oo keliya, mana aha daabacaad toos ah.`;
+Magaca XIS si dabiici ah ugu dar. Natiijadu waa QABYO oo keliya. Marnaba ha sheegan in la ansixiyay ama la daabacay; qof maamul ah ayaa hubinaya ilaha, ansixinayana ka hor daabacaadda.`;
 
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${apiKey}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
+  const createResponse = (toolType: "web_search" | "web_search_preview") =>
+    fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
       model: process.env.OPENAI_MODEL || "gpt-5-mini",
       instructions: system,
-      input: `Mawduuca la codsaday:\n${topic}\n\nXogta rasmiga ah:\n${JSON.stringify(officialContext)}`,
+      input: `Mawduuca la codsaday:\n${topic}\n\nXogta rasmiga ah ee XIS:\n${JSON.stringify(officialContext)}`,
+      tools: research ? [{ type: toolType }] : undefined,
       text: {
         format: {
           type: "json_schema",
@@ -137,10 +146,20 @@ Magaca XIS si dabiici ah ugu dar. Natiijadu waa draft oo keliya, mana aha daabac
           schema: outputSchema,
         },
       },
+      store: false,
     }),
     cache: "no-store",
   });
-  const payload = await response.json();
+  let response = await createResponse("web_search");
+  let payload = await response.json();
+  if (
+    research &&
+    response.status === 400 &&
+    /web_search|tool/i.test(payload.error?.message || "")
+  ) {
+    response = await createResponse("web_search_preview");
+    payload = await response.json();
+  }
   if (!response.ok) {
     return NextResponse.json(
       { error: payload.error?.message || "AI generation wuu fashilmay." },
@@ -155,7 +174,40 @@ Magaca XIS si dabiici ah ugu dar. Natiijadu waa draft oo keliya, mana aha daabac
       .map((item: { text?: string }) => item.text || "")
       .join("");
   try {
-    return NextResponse.json({ draft: JSON.parse(outputText) });
+    const draft = JSON.parse(outputText);
+    const citations = (payload.output || [])
+      .flatMap(
+        (item: {
+          action?: { sources?: Array<{ title?: string; url?: string }> };
+          content?: Array<{
+            annotations?: Array<{ type?: string; title?: string; url?: string }>;
+          }>;
+        }) => [
+          ...(item.action?.sources || []),
+          ...(item.content || []).flatMap((content) => content.annotations || []),
+        ],
+      )
+      .filter((source: { url?: string }) => source.url)
+      .map((source: { title?: string; url?: string }) => ({
+        title: source.title || source.url || "Web source",
+        sourceType: "web",
+        url: source.url,
+      }));
+    const allSources = [...(draft.sources || []), ...citations].filter(
+      (source, index, list) =>
+        list.findIndex(
+          (candidate) =>
+            (source.url && candidate.url === source.url) ||
+            (!source.url && candidate.title === source.title),
+        ) === index,
+    );
+    return NextResponse.json({
+      draft: { ...draft, sources: allSources },
+      researchUsed: research,
+      researchSourceCount: allSources.filter(
+        (source) => source.sourceType === "web" || source.url,
+      ).length,
+    });
   } catch {
     return NextResponse.json(
       { error: "AI-gu ma soo celin qaab sax ah." },

@@ -98,6 +98,7 @@ a {
 .actions {
   gap: 10px;
 }
+.pwa-install-button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:10px 14px;border:1px solid rgba(255,255,255,.7);border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.pwa-install-button:hover{background:#fff;color:var(--navy)}.pwa-install-button>span:first-child{font-size:20px;line-height:1}.pwa-install-float{display:none}.pwa-modal-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(2,22,41,.72)}.pwa-modal{position:relative;width:min(430px,100%);padding:32px;text-align:center;background:#fff;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.pwa-modal>img{width:86px;height:86px;border-radius:22px}.pwa-modal h2{margin:16px 0 8px;color:var(--navy)}.pwa-modal p{margin:0 0 22px;color:var(--muted);font-size:17px;line-height:1.6}.pwa-modal-close{position:absolute;right:12px;top:10px;width:40px;height:40px;border:0;background:transparent;color:var(--muted);font-size:30px;cursor:pointer}
 .btn {
   display: inline-flex;
   align-items: center;
@@ -571,6 +572,9 @@ footer {
     display: none;
   }
   .actions .btn-primary{display:none}
+  .actions{margin-left:auto}
+  .pwa-install-button{padding:9px 11px;border-radius:12px}.pwa-install-button>span:last-child{display:none}
+  .pwa-install-float{position:fixed;z-index:18;left:12px;right:12px;bottom:14px;display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:11px;padding:10px 12px;border:1px solid #b9d9e8;border-radius:16px;background:rgba(255,255,255,.97);color:var(--navy);box-shadow:0 12px 34px rgba(2,27,51,.28);text-align:left}.pwa-install-float img{width:48px;height:48px;border-radius:12px}.pwa-install-float span{display:flex;min-width:0;flex-direction:column}.pwa-install-float strong{font-size:14px}.pwa-install-float small{overflow:hidden;color:var(--muted);font-size:11px;text-overflow:ellipsis;white-space:nowrap}.pwa-install-float b{padding:9px 10px;border-radius:9px;background:var(--blue);color:#fff;font-size:12px}
   .hero h1 {
     font-size: 43px;
   }

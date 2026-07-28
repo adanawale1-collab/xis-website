@@ -214,6 +214,11 @@ button.danger {
   font-weight: 800;
 }
 
+button.danger-solid {
+  background: #a82828;
+  color: white;
+}
+
 button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -432,6 +437,88 @@ button:disabled {
   padding: 10px;
 }
 
+.social-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: rgba(2, 25, 43, 0.72);
+}
+
+.social-modal {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-radius: 20px;
+  background: white;
+  padding: clamp(22px, 4vw, 36px);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+}
+
+.social-modal-heading,
+.social-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.social-modal-heading h2 {
+  margin: 2px 0 20px;
+}
+
+.social-modal-heading > button {
+  border: 0;
+  background: transparent;
+  color: #092f4c;
+  font-size: 34px;
+  cursor: pointer;
+}
+
+.social-modal label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 17px;
+  font-weight: 800;
+}
+
+.social-modal input,
+.social-modal textarea,
+.social-modal select {
+  width: 100%;
+  border: 1px solid #bdd0dd;
+  border-radius: 11px;
+  background: white;
+  color: #092f4c;
+  padding: 13px 14px;
+  font: inherit;
+}
+
+.social-modal-actions {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.social-modal-actions > button:not(.primary):not(.danger) {
+  border: 1px solid var(--social-border);
+  border-radius: 11px;
+  background: white;
+  padding: 11px 18px;
+  cursor: pointer;
+}
+
+.delete-warning {
+  border-left: 4px solid #c94343;
+  border-radius: 10px;
+  background: #fff0f0;
+  color: #772020;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
 @media (max-width: 1050px) {
   .social-shell {
     grid-template-columns: 1fr;
@@ -493,5 +580,15 @@ button:disabled {
 
   .assistant-input {
     grid-template-columns: 1fr;
+  }
+
+  .social-modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .social-modal {
+    max-height: 92vh;
+    border-radius: 20px 20px 0 0;
   }
 }

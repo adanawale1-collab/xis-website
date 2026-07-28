@@ -15,6 +15,9 @@ type Post = {
   publish_to_facebook: boolean;
   publish_to_website: boolean;
   featured_image_url: string | null;
+  facebook_caption: string | null;
+  website_content: string | null;
+  website_post_id: string | null;
   created_at: string;
 };
 type Overview = {
@@ -41,17 +44,17 @@ type Draft = {
   recommendedTime: string;
   objective: string;
   audience: string;
-  sources: Array<{ title: string; sourceType: string }>;
+  sources: Array<{ title: string; sourceType: string; url?: string }>;
 };
 
 const labels: Record<string, string> = {
-  draft: "Qabyo",
-  pending_approval: "Sugaya ansixin",
-  approved: "La ansixiyay",
-  scheduled: "La jadwaleeyay",
-  published: "La daabacay",
-  failed: "Khaldamay",
-  rejected: "La diiday",
+  draft: "Draft",
+  pending_approval: "Pending approval",
+  approved: "Approved",
+  scheduled: "Scheduled",
+  published: "Published",
+  failed: "Failed",
+  rejected: "Rejected",
 };
 
 export function SocialMediaDashboard({
@@ -73,11 +76,14 @@ export function SocialMediaDashboard({
   const [loading, setLoading] = useState(true);
   const [aiTopic, setAiTopic] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiResearch, setAiResearch] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [selectedPostId, setSelectedPostId] = useState("");
+  const [editPost, setEditPost] = useState<Post | null>(null);
+  const [deletePost, setDeletePost] = useState<Post | null>(null);
   const [assistantInput, setAssistantInput] = useState("");
   const [assistantMessages, setAssistantMessages] = useState([
-    "Salaan. Waxaad igu dhihi kartaa: “I tus qoraallada sugaya ansixinta”, “ansixi qoraalka la doortay”, ama “qoraalka la doortay publish garee”.",
+    "Hello. You can ask me to show posts awaiting approval, approve the selected post, or publish the selected post.",
   ]);
   const [pendingCommand, setPendingCommand] = useState<{
     action: string;
@@ -90,7 +96,7 @@ export function SocialMediaDashboard({
     const response = await fetch("/api/social/overview", { cache: "no-store" });
     const payload = await response.json();
     if (!response.ok) {
-      setMessage(payload.error || "Dashboard-ka lama soo qaadi karin.");
+      setMessage(payload.error || "The dashboard could not be loaded.");
     } else {
       setOverview(payload);
       setSelectedPostId((current) => current || payload.posts[0]?.id || "");
@@ -114,24 +120,28 @@ export function SocialMediaDashboard({
     const response = await fetch("/api/social/ai/generate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ topic: aiTopic }),
+      body: JSON.stringify({ topic: aiTopic, research: aiResearch }),
     });
     const payload = await response.json();
     if (!response.ok) setMessage(payload.error || "AI-gu wuu fashilmay.");
     else {
       setDraft(payload.draft);
       setTab("samee");
-      setMessage("AI-gu wuxuu diyaariyay qabyo. Hubi ka hor kaydinta.");
+      setMessage(
+        payload.researchUsed
+          ? `AI completed research and prepared a draft${payload.researchSourceCount ? ` (${payload.researchSourceCount} sources)` : ""}. Review the sources, then submit it for approval.`
+          : "AI prepared a draft. Review it before saving.",
+      );
     }
     setAiLoading(false);
   }
 
   async function uploadImage(file: File) {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      throw new Error("JPG, PNG ama WEBP keliya ayaa la oggol yahay.");
+      throw new Error("Only JPG, PNG, or WEBP images are allowed.");
     }
     if (file.size > 8 * 1024 * 1024) {
-      throw new Error("Sawirku kama weynaan karo 8MB.");
+      throw new Error("The image must not exceed 8MB.");
     }
     const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const path = `${new Date().getFullYear()}/${crypto.randomUUID()}.${extension}`;
@@ -144,7 +154,7 @@ export function SocialMediaDashboard({
   }
 
   async function savePost(formElement: HTMLFormElement, submit = false) {
-    setMessage("Waa la kaydinayaa…");
+    setMessage("Saving…");
     const form = new FormData(formElement);
     let imageUrl = String(form.get("featuredImageUrl") || "");
     const file = form.get("featuredImage");
@@ -180,16 +190,16 @@ export function SocialMediaDashboard({
       if (!response.ok) throw new Error(payload.error);
       formElement.reset();
       setDraft(null);
-      setMessage(submit ? "Qoraalka ansixin ayaa loo diray." : "Qabyo ahaan waa la kaydiyay.");
+      setMessage(submit ? "The post was sent for approval." : "The draft was saved.");
       setTab("qoraallo");
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Kaydintu way fashilantay.");
+      setMessage(error instanceof Error ? error.message : "Saving failed.");
     }
   }
 
   async function runAction(action: string, postId: string, extra = {}) {
-    setMessage("Amarka waa la fulinayaa…");
+    setMessage("Processing command…");
     const response = await fetch(`/api/social/posts/${postId}/action`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -198,19 +208,67 @@ export function SocialMediaDashboard({
     const payload = await response.json();
     if (!response.ok) setMessage(payload.error || "Amarku wuu fashilmay.");
     else {
-      setMessage("Amarka waa la fuliyay.");
+      setMessage("Command completed.");
       await load();
     }
     return response.ok;
   }
 
-  function handleAssistant(event: FormEvent) {
+  async function handleAssistant(event: FormEvent) {
     event.preventDefault();
     const command = assistantInput.trim();
     if (!command) return;
     setAssistantMessages((all) => [...all, `Adiga: ${command}`]);
     setAssistantInput("");
     const lower = command.toLowerCase();
+
+    const wantsNewDraft =
+      lower.includes("samee") ||
+      lower.includes("diyaari") ||
+      lower.includes("war saxaafadeed") ||
+      lower.includes("qoraal cusub") ||
+      lower.includes("qor ") ||
+      lower.startsWith("qor") ||
+      lower.includes("curi");
+
+    if (wantsNewDraft) {
+      setAiLoading(true);
+      setAssistantMessages((all) => [
+        ...all,
+        "Assistant: I am researching the topic and preparing a draft for your review. It will not be published automatically.",
+      ]);
+      try {
+        const response = await fetch("/api/social/ai/generate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ topic: command, research: true }),
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error || "AI-gu wuu fashilmay.");
+        }
+        setAiTopic(command);
+        setDraft(payload.draft);
+        setMessage(
+          payload.researchUsed
+            ? `The assistant completed research and prepared a draft${payload.researchSourceCount ? ` (${payload.researchSourceCount} sources)` : ""}. Review the sources and text, then submit it for approval.`
+            : "The assistant prepared a draft. Review it before saving.",
+        );
+        setAssistantMessages((all) => [
+          ...all,
+          "Assistant: A new draft is ready. I opened Create Post so you can review, save, and submit it for approval.",
+        ]);
+        setTab("samee");
+      } catch (error) {
+        setAssistantMessages((all) => [
+          ...all,
+          `Assistant: The draft could not be created — ${error instanceof Error ? error.message : "an error occurred"}.`,
+        ]);
+      } finally {
+        setAiLoading(false);
+      }
+      return;
+    }
 
     if (lower.includes("sugaya") || lower.includes("ansixinta i tus")) {
       const pending = overview.posts.filter(
@@ -219,8 +277,8 @@ export function SocialMediaDashboard({
       setAssistantMessages((all) => [
         ...all,
         pending.length
-          ? `Kaaliyaha: ${pending.length} qoraal ayaa sugaya ansixin: ${pending.map((post) => post.title).join(" • ")}`
-          : "Kaaliyaha: Ma jiro qoraal hadda sugaya ansixin.",
+          ? `Assistant: ${pending.length} posts are pending approval: ${pending.map((post) => post.title).join(" • ")}`
+          : "Assistant: There are no posts currently pending approval.",
       ]);
       setTab("qoraallo");
       return;
@@ -228,7 +286,7 @@ export function SocialMediaDashboard({
     if (!selectedPost) {
       setAssistantMessages((all) => [
         ...all,
-        "Kaaliyaha: Marka hore qoraal ka dooro liiska.",
+        "Assistant: Select a post from the list first.",
       ]);
       return;
     }
@@ -236,24 +294,24 @@ export function SocialMediaDashboard({
       setPendingCommand({
         action: "approve",
         postId: selectedPost.id,
-        description: `Ansixi “${selectedPost.title}”`,
+        description: `Approve “${selectedPost.title}”`,
       });
     } else if (lower.includes("publish") || lower.includes("daabac")) {
       setPendingCommand({
         action: "publish_now",
         postId: selectedPost.id,
-        description: `Hadda daabac “${selectedPost.title}”`,
+        description: `Publish “${selectedPost.title}” now`,
       });
     } else if (lower.includes("qabyo")) {
       setPendingCommand({
         action: "return_to_draft",
         postId: selectedPost.id,
-        description: `Qabyo ugu celi “${selectedPost.title}”`,
+        description: `Return “${selectedPost.title}” to draft`,
       });
     } else {
       setAssistantMessages((all) => [
         ...all,
-        "Kaaliyaha: Waxaan fahmaa tusidda qoraallada, ansixinta, qabyo ku celinta iyo daabacaadda. Qoraalka ka dooro liiska kore.",
+        "Assistant: Ask me to create a press release, or select an existing post to approve, return to draft, or publish.",
       ]);
     }
   }
@@ -265,8 +323,8 @@ export function SocialMediaDashboard({
     setAssistantMessages((all) => [
       ...all,
       ok
-        ? `Kaaliyaha: Waa la fuliyay — ${command.description}.`
-        : `Kaaliyaha: Lama fulin — ${command.description}. Eeg fariinta khaladka.`,
+        ? `Assistant: Completed — ${command.description}.`
+        : `Assistant: Could not complete — ${command.description}. Check the error message.`,
     ]);
     setPendingCommand(null);
   }
@@ -281,13 +339,13 @@ export function SocialMediaDashboard({
           <small>AI Social Media</small>
         </Link>
         {[
-          ["dulmar", "Dulmar"],
-          ["samee", "Samee Qoraal"],
+          ["dulmar", "Overview"],
+          ["samee", "Create Post"],
           ["ai", "AI Content Generator"],
-          ["qoraallo", "Qoraallo iyo Ansixin"],
+          ["qoraallo", "Posts & Approval"],
           ["calendar", "Content Calendar"],
-          ["assistant", "Kaaliyaha XIS"],
-          ["xiriir", "Xiriirka Facebook"],
+          ["assistant", "XIS Assistant"],
+          ["xiriir", "Facebook Connection"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -297,13 +355,13 @@ export function SocialMediaDashboard({
             {label}
           </button>
         ))}
-        <Link href="/admin">← Maamulka guud</Link>
+        <Link href="/admin">← Admin dashboard</Link>
       </aside>
 
       <section className="social-main">
         <header className="social-header">
           <div>
-            <p className="eyebrow">Dashboard-ka maamulka</p>
+            <p className="eyebrow">Admin dashboard</p>
             <h1>AI Social Media Automation</h1>
             <span>
               {overview.fullName} · {overview.role === "owner" ? "Owner" : overview.role === "admin" ? "Admin" : "Editor"}
@@ -312,13 +370,13 @@ export function SocialMediaDashboard({
           <div className={`connection ${overview.facebook ? "connected" : ""}`}>
             <span />
             {overview.facebook
-              ? `${overview.facebook.display_name} waa xiriirsan yahay`
-              : "Facebook wali lama xiriirin"}
+              ? `${overview.facebook.display_name} is connected`
+              : "Facebook is not connected"}
           </div>
         </header>
 
         {message && <div className="social-message">{message}</div>}
-        {loading && <div className="social-loading">Xogta waa la soo qaadayaa…</div>}
+        {loading && <div className="social-loading">Loading data…</div>}
 
         {tab === "dulmar" && (
           <>
@@ -334,15 +392,15 @@ export function SocialMediaDashboard({
             </div>
             <div className="social-card welcome-card">
               <div>
-                <p className="eyebrow">Hal meel, laba goobood</p>
-                <h2>Facebook iyo website-ka XIS fariin isku mid ah</h2>
+                <p className="eyebrow">One workspace, two channels</p>
+                <h2>Publish one consistent message to Facebook and the XIS website</h2>
                 <p>
-                  AI-gu wuxuu sameeyaa qabyo. Editor ayaa hubiya. Owner ama Admin
-                  ayaa ansixiya, kadib nidaamka ayaa daabaca.
+                  AI prepares a draft. An editor reviews it. The owner or an
+                  administrator approves it, and then the system publishes it.
                 </p>
               </div>
               <button className="primary" onClick={() => setTab("ai")}>
-                Bilow qoraal cusub
+                Start a new post
               </button>
             </div>
           </>
@@ -350,23 +408,35 @@ export function SocialMediaDashboard({
 
         {tab === "ai" && (
           <div className="social-card">
-            <p className="eyebrow">Qabyo ku salaysan xogta rasmiga ah</p>
+            <p className="eyebrow">Research + official XIS information</p>
             <h2>AI Content Generator</h2>
             <label>
-              Maxaad rabtaa in qoraalku ka hadlo?
+              What should the post be about?
               <textarea
                 rows={6}
                 value={aiTopic}
                 onChange={(event) => setAiTopic(event.target.value)}
-                placeholder="Tusaale: Sharax sida barnaamijka XIS uu dhalinyarada uga caawinayo shaqo-abuurka…"
+                placeholder="Example: Explain how the XIS programme will help young people find employment…"
               />
             </label>
+            <label className="research-option">
+              <input
+                type="checkbox"
+                checked={aiResearch}
+                onChange={(event) => setAiResearch(event.target.checked)}
+              />
+              Research current information online and use reliable sources
+            </label>
+            <p>
+              AI only prepares a draft. An administrator must review the sources
+              and approve it before anything is published.
+            </p>
             <button
               className="primary"
               onClick={generateDraft}
               disabled={aiLoading || !aiTopic.trim()}
             >
-              {aiLoading ? "AI-gu waa diyaarinayaa…" : "AI Qoraal Ha Sameeyo"}
+              {aiLoading ? "AI is preparing…" : "Generate with AI"}
             </button>
           </div>
         )}
@@ -379,24 +449,24 @@ export function SocialMediaDashboard({
               void savePost(event.currentTarget, false);
             }}
           >
-            <p className="eyebrow">{draft ? "Qabyo AI ah — hubi" : "Qoraal cusub"}</p>
-            <h2>Samee Qoraal</h2>
+            <p className="eyebrow">{draft ? "AI draft — review" : "New post"}</p>
+            <h2>Create Post</h2>
             <div className="form-grid">
               <label>
-                Cinwaan
+                Title
                 <input name="title" required defaultValue={draft?.title || ""} />
               </label>
               <label>
-                Kooxda mawduuca
-                <input name="category" placeholder="Dhalinyarada" />
+                Topic category
+                <input name="category" placeholder="Youth" />
               </label>
             </div>
             <label>
-              Summary gaaban
+              Short summary
               <textarea name="summary" rows={3} defaultValue={draft?.summary || ""} />
             </label>
             <label>
-              Qoraalka Facebook
+              Facebook copy
               <textarea
                 name="facebookCaption"
                 rows={7}
@@ -404,7 +474,7 @@ export function SocialMediaDashboard({
               />
             </label>
             <label>
-              Qoraalka website-ka
+              Website content
               <textarea
                 name="websiteContent"
                 rows={12}
@@ -413,43 +483,54 @@ export function SocialMediaDashboard({
             </label>
             <div className="form-grid">
               <label>
-                Goobta lagu daabacayo
+                Publishing destination
                 <select name="destination" defaultValue="both">
-                  <option value="both">Facebook iyo Website</option>
-                  <option value="facebook">Facebook oo keliya</option>
-                  <option value="website">Website oo keliya</option>
+                  <option value="both">Facebook and Website</option>
+                  <option value="facebook">Facebook only</option>
+                  <option value="website">Website only</option>
                 </select>
               </label>
               <label>
-                Tags (kala saar comma)
+                Tags (separate with commas)
                 <input name="tags" defaultValue={draft?.tags?.join(", ") || ""} />
               </label>
             </div>
             <div className="form-grid">
               <label>
-                Sawir soo geli
+                Upload image
                 <input name="featuredImage" type="file" accept=".jpg,.jpeg,.png,.webp" />
               </label>
               <label>
-                Ama link-ga sawirka
+                Or image URL
                 <input name="featuredImageUrl" type="url" />
               </label>
             </div>
             <label>
-              Alt text-ka sawirka
+              Image alt text
               <input name="featuredImageAlt" />
             </label>
             {draft?.sources?.length ? (
               <div className="source-list">
-                <strong>Sources-ka AI:</strong>
+                <strong>AI sources — open and verify before approval:</strong>
                 {draft.sources.map((source, index) => (
-                  <span key={`${source.title}-${index}`}>{source.title}</span>
+                  source.url ? (
+                    <a
+                      key={`${source.title}-${index}`}
+                      href={source.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {source.title}
+                    </a>
+                  ) : (
+                    <span key={`${source.title}-${index}`}>{source.title}</span>
+                  )
                 ))}
               </div>
             ) : null}
             <div className="form-actions">
               <button className="secondary" type="submit">
-                Kaydi Qabyo
+                Save Draft
               </button>
               <button
                 className="primary"
@@ -459,7 +540,7 @@ export function SocialMediaDashboard({
                   if (formElement) void savePost(formElement, true);
                 }}
               >
-                U Dir Ansixin
+                Send for Approval
               </button>
             </div>
           </form>
@@ -470,14 +551,14 @@ export function SocialMediaDashboard({
             <div className="card-heading">
               <div>
                 <p className="eyebrow">Approval Queue</p>
-                <h2>Qoraallada</h2>
+                <h2>Posts</h2>
               </div>
               <select
                 value={selectedPostId}
                 onChange={(event) => setSelectedPostId(event.target.value)}
-                aria-label="Dooro qoraal"
+                aria-label="Select post"
               >
-                <option value="">Dooro qoraal</option>
+                <option value="">Select post</option>
                 {overview.posts.map((post) => (
                   <option key={post.id} value={post.id}>
                     {post.title}
@@ -487,7 +568,7 @@ export function SocialMediaDashboard({
             </div>
             <div className="post-list">
               {overview.posts.length === 0 ? (
-                <p>Wali qoraal lama samayn.</p>
+                <p>No posts have been created yet.</p>
               ) : (
                 overview.posts.map((post) => (
                   <article
@@ -500,7 +581,7 @@ export function SocialMediaDashboard({
                         {labels[post.status] || post.status}
                       </span>
                       <h3>{post.title}</h3>
-                      <p>{post.summary || "Summary lama gelin."}</p>
+                      <p>{post.summary || "No summary provided."}</p>
                       <small>
                         {post.publish_to_facebook ? "Facebook" : ""}
                         {post.publish_to_facebook && post.publish_to_website ? " + " : ""}
@@ -510,22 +591,22 @@ export function SocialMediaDashboard({
                     <div className="post-actions">
                       {post.status === "draft" && (
                         <button onClick={() => runAction("submit", post.id)}>
-                          Ansixin u dir
+                          Send for approval
                         </button>
                       )}
                       {canPublish && post.status === "pending_approval" && (
                         <>
                           <button onClick={() => runAction("approve", post.id)}>
-                            Ansixi
+                            Approve
                           </button>
                           <button
                             onClick={() =>
                               runAction("request_changes", post.id, {
-                                reason: "Dib u eegis ayaa loo baahan yahay.",
+                                reason: "Revision is required.",
                               })
                             }
                           >
-                            Isbeddel codso
+                            Request changes
                           </button>
                         </>
                       )}
@@ -537,14 +618,35 @@ export function SocialMediaDashboard({
                               setPendingCommand({
                                 action: "publish_now",
                                 postId: post.id,
-                                description: `Hadda daabac “${post.title}”`,
+                                description: `Publish “${post.title}” now`,
                               });
                               setTab("assistant");
                             }}
                           >
-                            Daabac hadda
+                            Publish now
                           </button>
                         )}
+                      {canPublish && post.status === "published" && (
+                        <>
+                          <button
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setEditPost(post);
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="danger"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setDeletePost(post);
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </>
+                      )}
                     </div>
                   </article>
                 ))
@@ -556,7 +658,7 @@ export function SocialMediaDashboard({
         {tab === "calendar" && (
           <div className="social-card">
             <p className="eyebrow">Content Calendar</p>
-            <h2>Qoraallada la jadwaleeyay</h2>
+            <h2>Scheduled posts</h2>
             <div className="calendar-list">
               {overview.posts.filter((post) => post.status === "scheduled").length ? (
                 overview.posts
@@ -568,7 +670,7 @@ export function SocialMediaDashboard({
                     </article>
                   ))
               ) : (
-                <p>Wali qoraal lama jadwalayn.</p>
+                <p>No posts have been scheduled yet.</p>
               )}
             </div>
             {canPublish && selectedPost?.status === "approved" && (
@@ -583,10 +685,10 @@ export function SocialMediaDashboard({
                 }}
               >
                 <label>
-                  Jadwal qoraalka la doortay
+                  Schedule selected post
                   <input name="scheduledAt" type="datetime-local" required />
                 </label>
-                <button className="primary">Jadwal</button>
+                <button className="primary">Schedule</button>
               </form>
             )}
           </div>
@@ -595,15 +697,19 @@ export function SocialMediaDashboard({
         {tab === "assistant" && (
           <div className="assistant-grid">
             <div className="social-card assistant-card">
-              <p className="eyebrow">Af-Soomaali kula hadal workflow-ga</p>
-              <h2>Kaaliyaha XIS</h2>
+              <p className="eyebrow">Manage the workflow in plain English</p>
+              <h2>XIS Assistant</h2>
+              <p>
+                Describe a new topic in plain English. The assistant researches it
+                and prepares a draft for your review and approval before publication.
+              </p>
               <label>
-                Qoraalka amarku khuseeyo
+                Related post (optional when creating a new post)
                 <select
                   value={selectedPostId}
                   onChange={(event) => setSelectedPostId(event.target.value)}
                 >
-                  <option value="">Dooro qoraal</option>
+                  <option value="">Select post</option>
                   {overview.posts.map((post) => (
                     <option key={post.id} value={post.id}>
                       {post.title} — {labels[post.status]}
@@ -618,13 +724,13 @@ export function SocialMediaDashboard({
               </div>
               {pendingCommand && (
                 <div className="command-confirm">
-                  <strong>Xaqiijin ayaa loo baahan yahay</strong>
+                  <strong>Confirmation required</strong>
                   <p>{pendingCommand.description}</p>
                   <div>
                     <button className="primary" onClick={confirmAssistantCommand}>
-                      Xaqiiji amarka
+                      Confirm command
                     </button>
-                    <button onClick={() => setPendingCommand(null)}>Jooji</button>
+                    <button onClick={() => setPendingCommand(null)}>Cancel</button>
                   </div>
                 </div>
               )}
@@ -632,9 +738,12 @@ export function SocialMediaDashboard({
                 <input
                   value={assistantInput}
                   onChange={(event) => setAssistantInput(event.target.value)}
-                  placeholder="Tusaale: qoraalka la doortay publish garee"
+                  placeholder="Example: draft a press release about an agreed election"
+                  disabled={aiLoading}
                 />
-                <button className="primary">Dir</button>
+                <button className="primary" disabled={aiLoading}>
+                  {aiLoading ? "Researching…" : "Send"}
+                </button>
               </form>
             </div>
           </div>
@@ -642,25 +751,25 @@ export function SocialMediaDashboard({
 
         {tab === "xiriir" && (
           <div className="social-card">
-            <p className="eyebrow">Meta Graph API rasmi ah</p>
-            <h2>Xiriirka Facebook Page</h2>
+            <p className="eyebrow">Official Meta Graph API</p>
+            <h2>Facebook Page Connection</h2>
             {overview.facebook ? (
               <>
                 <div className="facebook-account">
                   <strong>{overview.facebook.display_name}</strong>
                   <span>Page ID: {overview.facebook.external_account_id}</span>
-                  <span className="connected-label">Xiriirku waa shaqaynayaa</span>
+                  <span className="connected-label">Connection is working</span>
                 </div>
                 {overview.role === "owner" && (
                   <button
                     className="danger"
                     onClick={async () => {
-                      if (!confirm("Ma hubtaa inaad Facebook Page-ka ka goyso?")) return;
+                      if (!confirm("Are you sure you want to disconnect the Facebook Page?")) return;
                       await fetch("/api/social/meta/disconnect", { method: "POST" });
                       await load();
                     }}
                   >
-                    Ka gooy Facebook
+                    Disconnect Facebook
                   </button>
                 )}
               </>
@@ -673,7 +782,7 @@ export function SocialMediaDashboard({
                 Connect Facebook Page
               </Link>
             ) : (
-              <p>Owner-ka ayaa xiriirin kara Facebook Page-ka.</p>
+              <p>Only the owner can connect the Facebook Page.</p>
             )}
             <div className="meta-help">
               <strong>Meta Redirect URI</strong>
@@ -681,6 +790,167 @@ export function SocialMediaDashboard({
               <strong>Data deletion URL</strong>
               <code>https://xis.so/api/meta/data-deletion</code>
             </div>
+          </div>
+        )}
+
+        {editPost && (
+          <div className="social-modal-backdrop" role="presentation">
+            <form
+              className="social-modal"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                const ok = await runAction("edit_published", editPost.id, {
+                  target: form.get("target"),
+                  title: form.get("title"),
+                  summary: form.get("summary"),
+                  facebookCaption: form.get("facebookCaption"),
+                  websiteContent: form.get("websiteContent"),
+                });
+                if (ok) setEditPost(null);
+              }}
+            >
+              <div className="social-modal-heading">
+                <div>
+                  <p className="eyebrow">Published post</p>
+                  <h2>Edit post</h2>
+                </div>
+                <button type="button" onClick={() => setEditPost(null)} aria-label="Close">
+                  ×
+                </button>
+              </div>
+              <label>
+                Update destination
+                <select
+                  name="target"
+                  defaultValue={
+                    editPost.publish_to_facebook && editPost.publish_to_website
+                      ? "both"
+                      : editPost.publish_to_facebook
+                        ? "facebook"
+                        : "website"
+                  }
+                >
+                  {editPost.publish_to_facebook && editPost.publish_to_website && (
+                    <option value="both">Facebook and Website</option>
+                  )}
+                  {editPost.publish_to_facebook && (
+                    <option value="facebook">Facebook only</option>
+                  )}
+                  {editPost.publish_to_website && (
+                    <option value="website">Website only</option>
+                  )}
+                </select>
+              </label>
+              <label>
+                Title
+                <input name="title" required defaultValue={editPost.title} />
+              </label>
+              <label>
+                Summary
+                <textarea name="summary" rows={3} defaultValue={editPost.summary || ""} />
+              </label>
+              {editPost.publish_to_facebook && (
+                <label>
+                  Facebook copy
+                  <textarea
+                    name="facebookCaption"
+                    rows={6}
+                    defaultValue={editPost.facebook_caption || ""}
+                  />
+                </label>
+              )}
+              {editPost.publish_to_website && (
+                <label>
+                  Website content
+                  <textarea
+                    name="websiteContent"
+                    rows={9}
+                    defaultValue={editPost.website_content || ""}
+                  />
+                </label>
+              )}
+              <div className="social-modal-actions">
+                <button type="button" onClick={() => setEditPost(null)}>
+                  Cancel
+                </button>
+                <button className="primary" type="submit">
+                  Save changes
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {deletePost && (
+          <div className="social-modal-backdrop" role="presentation">
+            <form
+              className="social-modal"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                const ok = await runAction("delete_published", deletePost.id, {
+                  target: form.get("target"),
+                  confirmationTitle: form.get("confirmationTitle"),
+                });
+                if (ok) setDeletePost(null);
+              }}
+            >
+              <div className="social-modal-heading">
+                <div>
+                  <p className="eyebrow">Two-step confirmation</p>
+                  <h2>Delete post</h2>
+                </div>
+                <button type="button" onClick={() => setDeletePost(null)} aria-label="Close">
+                  ×
+                </button>
+              </div>
+              <div className="delete-warning">
+                This deletes the post from the destination you choose. An audit copy
+                remains in the audit log, but the public will no longer see it.
+              </div>
+              <label>
+                Delete from
+                <select
+                  name="target"
+                  defaultValue={
+                    deletePost.publish_to_facebook && deletePost.publish_to_website
+                      ? "both"
+                      : deletePost.publish_to_facebook
+                        ? "facebook"
+                        : "website"
+                  }
+                >
+                  {deletePost.publish_to_facebook && deletePost.publish_to_website && (
+                    <option value="both">Facebook and Website</option>
+                  )}
+                  {deletePost.publish_to_facebook && (
+                    <option value="facebook">Facebook only</option>
+                  )}
+                  {deletePost.publish_to_website && (
+                    <option value="website">Website only</option>
+                  )}
+                </select>
+              </label>
+              <label>
+                To confirm, type this title:
+                <strong>{deletePost.title}</strong>
+                <input
+                  name="confirmationTitle"
+                  required
+                  autoComplete="off"
+                  placeholder="Type the exact title here"
+                />
+              </label>
+              <div className="social-modal-actions">
+                <button type="button" onClick={() => setDeletePost(null)}>
+                  Cancel
+                </button>
+                <button className="danger danger-solid" type="submit">
+                  Yes, delete
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </section>

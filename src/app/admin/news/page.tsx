@@ -81,13 +81,13 @@ export default function NewsAdmin() {
       data: { user },
     } = await s.auth.getUser();
     let cover: string | null = null;
-    setMessage("Warka waa la kaydinayaa…");
+    setMessage("Saving article…");
     if (file?.size) {
       if (
         file.size > 5 * 1024 * 1024 ||
         !["image/jpeg", "image/png", "image/webp"].includes(file.type)
       ) {
-        setMessage("Geli JPEG, PNG ama WebP ka yar 5MB.");
+        setMessage("Upload a JPEG, PNG, or WebP image smaller than 5MB.");
         return;
       }
       cover = `news/${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase() || "jpg"}`;
@@ -119,7 +119,7 @@ export default function NewsAdmin() {
       return;
     }
     form.reset();
-    setMessage("Warka waa la kaydiyey.");
+    setMessage("Article saved.");
     await load();
   }
   async function change(p: Post, status: string) {
@@ -139,13 +139,13 @@ export default function NewsAdmin() {
     }
     setMessage(
       status === "published"
-        ? "Warka waa la daabacay."
-        : "Warka waa la qariyey.",
+        ? "Article published."
+        : "Article hidden.",
     );
     await load();
   }
   async function remove(p: Post) {
-    if (!confirm(`Ma tirtirtaa “${p.title_so}”?`)) return;
+    if (!confirm(`Delete “${p.title_so}”?`)) return;
     const s = createClient(),
       { error } = await s.from("posts").delete().eq("id", p.id);
     if (error) {
@@ -154,7 +154,7 @@ export default function NewsAdmin() {
     }
     if (p.cover_path)
       await s.storage.from("public-media").remove([p.cover_path]);
-    setMessage("Warka waa la tirtiray.");
+    setMessage("Article deleted.");
     await load();
   }
   function url(p: string | null) {
@@ -168,48 +168,48 @@ export default function NewsAdmin() {
     location.href = "/";
   }
   if (loading)
-    return <main className="admin-state">Wararka ayaa la soo qaadayaa…</main>;
+    return <main className="admin-state">Loading news…</main>;
   if (!allowed)
     return (
       <main className="admin-state">
-        <h1>Gelitaan lama oggola</h1>
+        <h1>Access denied</h1>
       </main>
     );
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
         <h2>XIS Admin</h2>
-        <Link href="/admin">Doorashooyinka</Link>
-        <Link href="/admin/members">Xubnaha</Link>
-        <Link href="/admin/users">Awoodaha Users</Link>
-        <Link href="/admin/candidates">Musharrixiinta</Link>
-        <Link href="/admin/leaders">Hoggaanka</Link>
-        <strong>Wararka</strong>
-        <Link href="/admin/documents">Dukumentiyada</Link>
+        <Link href="/admin">Elections</Link>
+        <Link href="/admin/members">Members</Link>
+        <Link href="/admin/users">User Roles &amp; Permissions</Link>
+        <Link href="/admin/candidates">Candidates</Link>
+        <Link href="/admin/leaders">Leadership</Link>
+        <strong>News</strong>
+        <Link href="/admin/documents">Documents</Link>
         <button className="admin-logout" onClick={logout}>
-          Ka bax
+          Sign out
         </button>
       </aside>
       <div className="admin-main">
         <div className="admin-heading">
           <div>
-            <div className="eyebrow">Dashboard-ka maamulka</div>
-            <h1>Maamulka wararka</h1>
+            <div className="eyebrow">Admin dashboard</div>
+            <h1>News management</h1>
           </div>
           <Link className="btn btn-outline" href="/news">
-            Eeg bogga dadweynaha
+            View public page
           </Link>
         </div>
         {message && <div className="admin-message">{message}</div>}
         <section className="admin-grid">
           <form className="admin-card" onSubmit={createPost}>
-            <h2>Qor war cusub</h2>
+            <h2>Write a new article</h2>
             <label>
-              Cinwaanka
+              Title
               <input name="title_so" required />
             </label>
             <label>
-              Dulmar kooban
+              Short summary
               <textarea name="excerpt_so" rows={3} required />
             </label>
             <label>
@@ -217,7 +217,7 @@ export default function NewsAdmin() {
               <textarea name="body_so" rows={10} required />
             </label>
             <label>
-              Sawirka warka
+              News image
               <input
                 name="cover"
                 type="file"
@@ -225,19 +225,19 @@ export default function NewsAdmin() {
               />
             </label>
             <label>
-              Xaaladda
+              Status
               <select name="status" defaultValue="draft">
-                <option value="draft">Draft — qarsoon</option>
-                <option value="published">Daabac hadda</option>
+                <option value="draft">Draft — hidden</option>
+                <option value="published">Publish now</option>
               </select>
             </label>
-            <button className="btn btn-primary">Kaydi warka</button>
+            <button className="btn btn-primary">Save article</button>
           </form>
           <div className="admin-card">
-            <h2>Wararka ({posts.length})</h2>
+            <h2>News ({posts.length})</h2>
             <div className="news-admin-list">
               {posts.length === 0 ? (
-                <p>Wali war lama qorin.</p>
+                <p>No articles have been written yet.</p>
               ) : (
                 posts.map((p) => (
                   <article key={p.id}>
@@ -262,17 +262,17 @@ export default function NewsAdmin() {
                       <div className="member-actions">
                         {p.status === "published" ? (
                           <button onClick={() => change(p, "draft")}>
-                            Qari
+                            Hide
                           </button>
                         ) : (
                           <button
                             className="approve"
                             onClick={() => change(p, "published")}
                           >
-                            Daabac
+                            Publish
                           </button>
                         )}
-                        <button onClick={() => remove(p)}>Tirtir</button>
+                        <button onClick={() => remove(p)}>Delete</button>
                       </div>
                     </div>
                   </article>

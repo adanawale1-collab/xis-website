@@ -12,7 +12,7 @@ export async function GET() {
     access.supabase
       .from("social_posts")
       .select(
-        "id,title,summary,status,scheduled_at,published_at,publish_to_facebook,publish_to_website,featured_image_url,created_at,created_by",
+        "id,title,summary,facebook_caption,website_content,website_post_id,status,scheduled_at,published_at,publish_to_facebook,publish_to_website,featured_image_url,created_at,created_by",
       )
       .order("created_at", { ascending: false })
       .limit(100),

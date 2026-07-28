@@ -1,3 +1,178 @@
-"use client";import Link from"next/link";import{FormEvent,useCallback,useEffect,useState}from"react";import{createClient}from"@/lib/supabase/client";import"../admin.css";
-type Region={id:number;name_so:string;name_en:string;description_so:string|null;leader_name:string|null;contact_email:string|null;contact_phone:string|null;office_address:string|null};type Branch={id:string;name_so:string;country:string;city:string|null;branch_type:string;leader_name:string|null;status:string};
-export default function RegionsAdmin(){const[regions,setRegions]=useState<Region[]>([]),[branches,setBranches]=useState<Branch[]>([]),[allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[message,setMessage]=useState("");const load=useCallback(async()=>{const s=createClient(),{data:{user}}=await s.auth.getUser();if(!user){location.href="/login?next=/admin/regions";return}const{data:p}=await s.from("profiles").select("role").eq("id",user.id).single();if(!p||!["staff","regional_leader","district_leader","national_executive","super_admin"].includes(p.role)){setLoading(false);return}setAllowed(true);const[{data:r},{data:b}]=await Promise.all([s.from("regions").select("id,name_so,name_en,description_so,leader_name,contact_email,contact_phone,office_address").order("id"),s.from("branches").select("id,name_so,country,city,branch_type,leader_name,status").order("created_at",{ascending:false})]);setRegions((r||[])as Region[]);setBranches((b||[])as Branch[]);setLoading(false)},[]);useEffect(()=>{const t=setTimeout(load,0);return()=>clearTimeout(t)},[load]);async function add(e:FormEvent<HTMLFormElement>){e.preventDefault();const f=e.currentTarget,v=new FormData(f),{error}=await createClient().from("branches").insert({name_so:String(v.get("name_so")),name_en:String(v.get("name_en"))||null,country:String(v.get("country")),city:String(v.get("city"))||null,branch_type:String(v.get("branch_type")),region_id:Number(v.get("region_id"))||null,leader_name:String(v.get("leader_name"))||null,contact_email:String(v.get("contact_email"))||null,contact_phone:String(v.get("contact_phone"))||null,description_so:String(v.get("description_so"))||null,status:String(v.get("status"))});if(error){setMessage(error.message);return}f.reset();setMessage("Laanta waa la kaydiyey.");await load()}async function remove(id:string){if(!confirm("Ma tirtirtaa laantan?"))return;await createClient().from("branches").delete().eq("id",id);await load()}if(loading)return <main className="admin-state">Laamaha ayaa la soo qaadayaa…</main>;if(!allowed)return <main className="admin-state"><h1>Gelitaan lama oggola</h1></main>;return <main className="admin-shell"><aside className="admin-sidebar"><h2>XIS Admin</h2><Link href="/admin">Doorashooyinka</Link><Link href="/admin/members">Xubnaha</Link><Link href="/admin/users">Awoodaha Users</Link><strong>Laamaha</strong><Link href="/admin/audit">Audit Logs</Link></aside><div className="admin-main"><div className="admin-heading"><div><div className="eyebrow">Dashboard-ka maamulka</div><h1>Maamul Goboleedyada iyo laamaha</h1></div><Link className="btn btn-outline" href="/regions">Bogga dadweynaha</Link></div>{message&&<div className="admin-message">{message}</div>}<section className="admin-grid"><form className="admin-card" onSubmit={add}><h2>Ku dar laan</h2><label>Magaca Somali<input name="name_so" required/></label><label>Name English<input name="name_en"/></label><div className="two-fields"><label>Waddanka<input name="country" required/></label><label>Magaalada<input name="city"/></label></div><label>Nooca<select name="branch_type"><option value="diaspora">Laan dibadeed</option><option value="regional">Maamul Goboleed</option><option value="district">Degmo</option></select></label><label>Maamul Goboleed<select name="region_id"><option value="">Midna</option>{regions.map(r=><option key={r.id} value={r.id}>{r.name_so}</option>)}</select></label><label>Masuulka<input name="leader_name"/></label><div className="two-fields"><label>Email<input name="contact_email" type="email"/></label><label>Telefoon<input name="contact_phone"/></label></div><label>Sharaxaad<textarea name="description_so" rows={3}/></label><label>Xaaladda<select name="status"><option value="published">Dadweyne</option><option value="draft">Qarsoon</option></select></label><button className="btn btn-primary">Kaydi laanta</button></form><div className="admin-card"><h2>Laamaha ({branches.length})</h2><div className="document-admin-list">{branches.map(b=><article key={b.id}><div className="document-icon">XIS</div><div><strong>{b.name_so}</strong><small>{b.city}, {b.country} · {b.branch_type} · {b.status}</small><span>{b.leader_name||"Masuul wali lama magacaabin"}</span><div className="member-actions"><button onClick={()=>remove(b.id)}>Tirtir</button></div></div></article>)}</div></div></section></div></main>}
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import "../admin.css";
+
+type Region = {
+  id: number;
+  name_so: string;
+  name_en: string;
+};
+
+type Branch = {
+  id: string;
+  name_so: string;
+  country: string;
+  city: string | null;
+  branch_type: string;
+  leader_name: string | null;
+  status: string;
+};
+
+const allowedRoles = ["staff", "regional_leader", "district_leader", "national_executive", "super_admin"];
+
+export default function RegionsAdmin() {
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [allowed, setAllowed] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+
+  const load = useCallback(async () => {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      location.href = "/login?next=/admin/regions";
+      return;
+    }
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    if (!profile || !allowedRoles.includes(profile.role)) {
+      setLoading(false);
+      return;
+    }
+    setAllowed(true);
+    const [{ data: regionData }, { data: branchData }] = await Promise.all([
+      supabase.from("regions").select("id,name_so,name_en").order("id"),
+      supabase.from("branches").select("id,name_so,country,city,branch_type,leader_name,status").order("created_at", { ascending: false }),
+    ]);
+    setRegions((regionData || []) as Region[]);
+    setBranches((branchData || []) as Branch[]);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(load, 0);
+    return () => clearTimeout(timer);
+  }, [load]);
+
+  async function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const { error } = await createClient().from("branches").insert({
+      name_so: String(values.get("name_so")),
+      name_en: String(values.get("name_en")) || null,
+      country: String(values.get("country")),
+      city: String(values.get("city")) || null,
+      branch_type: String(values.get("branch_type")),
+      region_id: Number(values.get("region_id")) || null,
+      leader_name: String(values.get("leader_name")) || null,
+      contact_email: String(values.get("contact_email")) || null,
+      contact_phone: String(values.get("contact_phone")) || null,
+      description_so: String(values.get("description_so")) || null,
+      status: String(values.get("status")),
+    });
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+    form.reset();
+    setMessage("Branch saved.");
+    await load();
+  }
+
+  async function remove(id: string) {
+    if (!confirm("Delete this branch?")) return;
+    const { error } = await createClient().from("branches").delete().eq("id", id);
+    if (error) setMessage(error.message);
+    else {
+      setMessage("Branch deleted.");
+      await load();
+    }
+  }
+
+  if (loading) return <main className="admin-state">Loading branches...</main>;
+  if (!allowed) return <main className="admin-state"><h1>Access denied</h1></main>;
+
+  return (
+    <main className="admin-shell">
+      <aside className="admin-sidebar">
+        <h2>XIS Admin</h2>
+        <Link href="/admin">Elections</Link>
+        <Link href="/admin/members">Members</Link>
+        <Link href="/admin/users">User permissions</Link>
+        <strong>Branches</strong>
+        <Link href="/admin/audit">Audit logs</Link>
+      </aside>
+      <div className="admin-main">
+        <div className="admin-heading">
+          <div>
+            <div className="eyebrow">Admin dashboard</div>
+            <h1>Federal member states and branches</h1>
+          </div>
+          <Link className="btn btn-outline" href="/regions">View public page</Link>
+        </div>
+        {message && <div className="admin-message">{message}</div>}
+        <section className="admin-grid">
+          <form className="admin-card" onSubmit={add}>
+            <h2>Add branch</h2>
+            <label>Name (Somali)<input name="name_so" required /></label>
+            <label>Name (English)<input name="name_en" /></label>
+            <div className="two-fields">
+              <label>Country<input name="country" required /></label>
+              <label>City<input name="city" /></label>
+            </div>
+            <label>Branch type
+              <select name="branch_type">
+                <option value="diaspora">Diaspora branch</option>
+                <option value="regional">Federal member state</option>
+                <option value="district">District</option>
+              </select>
+            </label>
+            <label>Federal member state
+              <select name="region_id">
+                <option value="">None</option>
+                {regions.map((region) => <option key={region.id} value={region.id}>{region.name_en || region.name_so}</option>)}
+              </select>
+            </label>
+            <label>Branch leader<input name="leader_name" /></label>
+            <div className="two-fields">
+              <label>Email<input name="contact_email" type="email" /></label>
+              <label>Phone<input name="contact_phone" /></label>
+            </div>
+            <label>Description (Somali)<textarea name="description_so" rows={3} /></label>
+            <label>Status
+              <select name="status">
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+            </label>
+            <button className="btn btn-primary">Save branch</button>
+          </form>
+          <div className="admin-card">
+            <h2>Branches ({branches.length})</h2>
+            {branches.length === 0 ? <p>No branches have been added yet.</p> : (
+              <div className="document-admin-list">
+                {branches.map((branch) => (
+                  <article key={branch.id}>
+                    <div className="document-icon">XIS</div>
+                    <div>
+                      <strong>{branch.name_so}</strong>
+                      <small>{branch.city || "—"}, {branch.country} · {branch.branch_type} · {branch.status}</small>
+                      <span>{branch.leader_name || "No branch leader assigned"}</span>
+                      <div className="member-actions">
+                        <button onClick={() => remove(branch.id)}>Delete</button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

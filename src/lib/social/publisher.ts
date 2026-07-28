@@ -1,6 +1,10 @@
 import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { decryptSecret } from "@/lib/social/crypto";
-import { publishFacebookPost } from "@/lib/social/meta";
+import {
+  deleteFacebookPost,
+  publishFacebookPost,
+  updateFacebookPost,
+} from "@/lib/social/meta";
 
 type SocialPost = {
   id: string;
@@ -15,6 +19,7 @@ type SocialPost = {
   publish_to_facebook: boolean;
   publish_to_website: boolean;
   status: string;
+  published_at: string | null;
   created_by: string;
   website_post_id: string | null;
 };
@@ -234,4 +239,194 @@ export async function publishSocialPost(postId: string) {
 
   if (errors.length) throw new Error(errors.join(" "));
   return results;
+}
+
+export type PublishedTarget = "facebook" | "website" | "both";
+
+function includesTarget(target: PublishedTarget, platform: "facebook" | "website") {
+  return target === "both" || target === platform;
+}
+
+async function saveVersion(post: SocialPost, actorId: string, note: string) {
+  const admin = createAdminSupabaseClient();
+  const { data: latest } = await admin
+    .from("social_post_versions")
+    .select("version_number")
+    .eq("post_id", post.id)
+    .order("version_number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { error } = await admin.from("social_post_versions").insert({
+    post_id: post.id,
+    version_number: (latest?.version_number || 0) + 1,
+    snapshot: post,
+    changed_by: actorId,
+    change_note: note,
+  });
+  if (error) throw error;
+}
+
+async function getFacebookPublication(postId: string) {
+  const admin = createAdminSupabaseClient();
+  const [{ data: publication }, { data: account }] = await Promise.all([
+    admin
+      .from("social_publish_logs")
+      .select("id,external_post_id")
+      .eq("post_id", postId)
+      .eq("platform", "facebook")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    admin
+      .from("social_accounts")
+      .select("encrypted_access_token")
+      .eq("platform", "facebook")
+      .eq("is_active", true)
+      .maybeSingle(),
+  ]);
+  if (!publication?.external_post_id || !account?.encrypted_access_token) {
+    throw new Error("Qoraalka ama xiriirka Facebook lama helin.");
+  }
+  return {
+    logId: publication.id as string,
+    postId: publication.external_post_id as string,
+    token: decryptSecret(account.encrypted_access_token as string),
+  };
+}
+
+export async function editPublishedSocialPost(input: {
+  postId: string;
+  actorId: string;
+  target: PublishedTarget;
+  title: string;
+  summary: string;
+  facebookCaption: string;
+  websiteContent: string;
+}) {
+  const admin = createAdminSupabaseClient();
+  const { data, error } = await admin
+    .from("social_posts")
+    .select("*")
+    .eq("id", input.postId)
+    .single();
+  if (error || !data) throw error || new Error("Qoraalka lama helin.");
+  const post = data as SocialPost;
+  if (post.status !== "published") throw new Error("Qoraalkani ma daabacna.");
+  if (includesTarget(input.target, "facebook") && !post.publish_to_facebook) {
+    throw new Error("Qoraalkan Facebook laguma daabicin.");
+  }
+  if (includesTarget(input.target, "website") && !post.publish_to_website) {
+    throw new Error("Qoraalkan website-ka laguma daabicin.");
+  }
+
+  await saveVersion(post, input.actorId, `Wax ka beddel: ${input.target}`);
+
+  if (includesTarget(input.target, "facebook")) {
+    const publication = await getFacebookPublication(post.id);
+    await updateFacebookPost({
+      postId: publication.postId,
+      pageToken: publication.token,
+      message: input.facebookCaption,
+    });
+  }
+  if (includesTarget(input.target, "website")) {
+    if (!post.website_post_id) throw new Error("Maqaalka website-ka lama helin.");
+    const { error: websiteError } = await admin
+      .from("posts")
+      .update({
+        title_so: input.title,
+        excerpt_so: input.summary,
+        body_so: input.websiteContent,
+        cover_path: post.featured_image_url,
+      })
+      .eq("id", post.website_post_id);
+    if (websiteError) throw websiteError;
+  }
+
+  const changes: Record<string, string> = {
+    title: input.title,
+    summary: input.summary,
+    updated_at: new Date().toISOString(),
+  };
+  if (includesTarget(input.target, "facebook")) {
+    changes.facebook_caption = input.facebookCaption;
+  }
+  if (includesTarget(input.target, "website")) {
+    changes.website_content = input.websiteContent;
+  }
+  const { error: updateError } = await admin
+    .from("social_posts")
+    .update(changes)
+    .eq("id", post.id);
+  if (updateError) throw updateError;
+}
+
+export async function deletePublishedSocialPost(input: {
+  postId: string;
+  actorId: string;
+  target: PublishedTarget;
+}) {
+  const admin = createAdminSupabaseClient();
+  const { data, error } = await admin
+    .from("social_posts")
+    .select("*")
+    .eq("id", input.postId)
+    .single();
+  if (error || !data) throw error || new Error("Qoraalka lama helin.");
+  const post = data as SocialPost;
+  if (post.status !== "published") throw new Error("Qoraalkani ma daabacna.");
+  await saveVersion(post, input.actorId, `Tirtirid: ${input.target}`);
+
+  if (includesTarget(input.target, "facebook")) {
+    const publication = await getFacebookPublication(post.id);
+    await deleteFacebookPost({
+      postId: publication.postId,
+      pageToken: publication.token,
+    });
+    await admin
+      .from("social_publish_logs")
+      .update({
+        status: "skipped",
+        error_message: "Waxaa tirtiray maamulka.",
+        completed_at: new Date().toISOString(),
+      })
+      .eq("id", publication.logId);
+  }
+  if (includesTarget(input.target, "website")) {
+    if (!post.website_post_id) throw new Error("Maqaalka website-ka lama helin.");
+    const { error: websiteError } = await admin
+      .from("posts")
+      .delete()
+      .eq("id", post.website_post_id);
+    if (websiteError) throw websiteError;
+    await admin
+      .from("social_publish_logs")
+      .update({
+        status: "skipped",
+        error_message: "Waxaa tirtiray maamulka.",
+        completed_at: new Date().toISOString(),
+      })
+      .eq("post_id", post.id)
+      .eq("platform", "website")
+      .eq("status", "published");
+  }
+
+  const facebookRemains =
+    post.publish_to_facebook && !includesTarget(input.target, "facebook");
+  const websiteRemains =
+    post.publish_to_website && !includesTarget(input.target, "website");
+  const { error: updateError } = await admin
+    .from("social_posts")
+    .update({
+      publish_to_facebook: facebookRemains,
+      publish_to_website: websiteRemains,
+      website_post_id: websiteRemains ? post.website_post_id : null,
+      status: facebookRemains || websiteRemains ? "published" : "draft",
+      published_at:
+        facebookRemains || websiteRemains ? post.published_at : null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", post.id);
+  if (updateError) throw updateError;
 }

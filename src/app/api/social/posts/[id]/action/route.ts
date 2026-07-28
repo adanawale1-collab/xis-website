@@ -4,7 +4,12 @@ import {
   rejectCrossSiteMutation,
   requireSocialRole,
 } from "@/lib/social/auth";
-import { publishSocialPost } from "@/lib/social/publisher";
+import {
+  deletePublishedSocialPost,
+  editPublishedSocialPost,
+  publishSocialPost,
+  type PublishedTarget,
+} from "@/lib/social/publisher";
 
 export async function POST(
   request: NextRequest,
@@ -24,6 +29,8 @@ export async function POST(
     "schedule",
     "publish_now",
     "return_to_draft",
+    "edit_published",
+    "delete_published",
   ];
   const access = await requireSocialRole(
     managementActions.includes(action)
@@ -162,6 +169,58 @@ export async function POST(
           error:
             error instanceof Error ? error.message : "Daabacaaddu way fashilantay.",
         },
+        { status: 502 },
+      );
+    }
+  } else if (action === "edit_published") {
+    const target = String(body?.target || "") as PublishedTarget;
+    const title = String(body?.title || "").trim().slice(0, 240);
+    const summary = String(body?.summary || "").trim().slice(0, 1000);
+    const facebookCaption = String(body?.facebookCaption || "").trim().slice(0, 10000);
+    const websiteContent = String(body?.websiteContent || "").trim().slice(0, 100000);
+    if (!["facebook", "website", "both"].includes(target) || !title) {
+      return NextResponse.json(
+        { error: "Cinwaan iyo halka la saxayo waa waajib." },
+        { status: 400 },
+      );
+    }
+    try {
+      await editPublishedSocialPost({
+        postId: id,
+        actorId: access.user.id,
+        target,
+        title,
+        summary,
+        facebookCaption,
+        websiteContent,
+      });
+    } catch (error) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : "Saxiddu way fashilantay." },
+        { status: 502 },
+      );
+    }
+  } else if (action === "delete_published") {
+    const target = String(body?.target || "") as PublishedTarget;
+    const confirmTitle = String(body?.confirmTitle || "").trim();
+    if (!["facebook", "website", "both"].includes(target)) {
+      return NextResponse.json({ error: "Dooro halka laga tirtirayo." }, { status: 400 });
+    }
+    if (confirmTitle !== post.title) {
+      return NextResponse.json(
+        { error: "Cinwaanka xaqiijinta lama mid aha qoraalka." },
+        { status: 400 },
+      );
+    }
+    try {
+      await deletePublishedSocialPost({
+        postId: id,
+        actorId: access.user.id,
+        target,
+      });
+    } catch (error) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : "Tirtiriddu way fashilantay." },
         { status: 502 },
       );
     }

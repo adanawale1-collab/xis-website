@@ -4,8 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { PwaInstall } from "@/components/PwaInstall";
 
-const links = [
+const somaliLinks = [
   ["/about", "Xisbiga"],
   ["/manifesto", "Aragtida"],
   ["/regions", "Maamul Goboleedyada"],
@@ -15,13 +16,23 @@ const links = [
   ["/news", "Wararka"],
 ] as const;
 
+const englishLinks = [
+  ["/about", "Party"],
+  ["/manifesto", "Vision"],
+  ["/regions", "Federal Member States"],
+  ["/candidates", "Candidates"],
+  ["/leadership", "Leadership"],
+  ["/elections", "Elections"],
+  ["/news", "News"],
+] as const;
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const isEnglish = pathname.startsWith("/en");
+  const isSomali = pathname === "/so" || pathname.startsWith("/so/");
+  const isEnglish = !isSomali;
+  const links = isSomali ? somaliLinks : englishLinks;
 
-  // The administration area has its own navigation and logout control.
-  // Hiding the public header prevents a language click from leaving /admin.
   if (pathname.startsWith("/admin")) return null;
 
   return (
@@ -31,35 +42,50 @@ export function Header() {
           <span>{isEnglish ? "Unity, strength and real change!" : "Iftiin, Cudud, iyo Isbeddel dhab ah!"}</span>
           <span className="language-switch">
             {isEnglish ? (
-              <><Link href="/">Soomaali</Link><strong aria-current="page">English</strong></>
+              <><strong aria-current="page">English</strong><Link href="/so">Soomaali</Link></>
             ) : (
-              <><Link href="/en">English</Link><strong aria-current="page">Soomaali</strong></>
+              <><Link href="/">English</Link><strong aria-current="page">Soomaali</strong></>
             )}
           </span>
         </div>
       </div>
       <div className="navwrap">
         <nav className="container nav">
-          <Link href={isEnglish ? "/en" : "/"} className="brand">
+          <Link href={isEnglish ? "/" : "/so"} className="brand">
             <Image src="/xis-app-icon.png" alt="XIS" width={64} height={64} priority />
-            <span>Xisbiga Isbeddel-doonka<small>Soomaaliyeed · XIS</small></span>
+            <span>
+              {isEnglish ? "Somali Reform Party" : "Xisbiga Isbeddel-doonka"}
+              <small>{isEnglish ? "XIS" : "Soomaaliyeed · XIS"}</small>
+            </span>
           </Link>
-          <div className="navlinks">{links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</div>
-          <div className="actions">
-            <Link className="btn btn-outline" href="/login">Soo gal</Link>
-            <Link className="btn btn-primary" href="/join">Ku biir XIS</Link>
+          <div className="navlinks">
+            {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
           </div>
-          <button className="mobile-menu-button" type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Xir menu-ga" : "Fur menu-ga"} onClick={() => setOpen(x => !x)}>
+          <div className="actions">
+            <PwaInstall />
+            <Link className="btn btn-outline" href="/login">{isEnglish ? "Sign in" : "Soo gal"}</Link>
+            <Link className="btn btn-primary" href="/join">{isEnglish ? "Join XIS" : "Ku biir XIS"}</Link>
+          </div>
+          <button
+            className="mobile-menu-button"
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? (isEnglish ? "Close menu" : "Xir menu-ga") : (isEnglish ? "Open menu" : "Fur menu-ga")}
+            onClick={() => setOpen((value) => !value)}
+          >
             <span /><span /><span />
           </button>
         </nav>
-        {open && <div id="mobile-menu" className="mobile-menu">
-          {links.map(([href, label]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>)}
-          <div className="mobile-menu-actions">
-            <Link className="btn btn-outline" href="/login" onClick={() => setOpen(false)}>Soo gal</Link>
-            <Link className="btn btn-primary" href="/join" onClick={() => setOpen(false)}>Ku biir XIS</Link>
+        {open && (
+          <div id="mobile-menu" className="mobile-menu">
+            {links.map(([href, label]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>)}
+            <div className="mobile-menu-actions">
+              <Link className="btn btn-outline" href="/login" onClick={() => setOpen(false)}>{isEnglish ? "Sign in" : "Soo gal"}</Link>
+              <Link className="btn btn-primary" href="/join" onClick={() => setOpen(false)}>{isEnglish ? "Join XIS" : "Ku biir XIS"}</Link>
+            </div>
           </div>
-        </div>}
+        )}
       </div>
     </>
   );
@@ -68,6 +94,33 @@ export function Header() {
 export function Footer() {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
+  const isSomali = pathname === "/so" || pathname.startsWith("/so/");
 
-  return <footer><div className="container"><div className="footer-grid"><div><h3>Xisbiga Isbeddel-doonka Soomaaliyeed</h3><p>Urur siyaasadeed casri ah oo mideynaya Soomaalida gudaha iyo dibadda, kuna dhisan cadaalad, sinnaan, aqoon iyo dimuqraadiyad.</p></div><div><h3>Xisbiga</h3><Link href="/about">Nagu saabsan</Link><Link href="/constitution">Dastuurka</Link><Link href="/manifesto">Barnaamijka</Link><Link href="/leadership">Hoggaanka</Link></div><div><h3>Ka qaybgal iyo sharci</h3><Link href="/join">Xubin noqo</Link><Link href="/elections">Doorashooyinka</Link><Link href="/privacy">Siyaasadda xogta</Link><Link href="/terms">Shuruudaha isticmaalka</Link></div></div><div className="copyright">© 2026 Xisbiga Isbeddel-doonka Soomaaliyeed (XIS). Xuquuqdu way dhowran tahay.</div></div></footer>;
+  return (
+    <footer>
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <h3>{isSomali ? "Xisbiga Isbeddel-doonka Soomaaliyeed" : "Somali Reform Party"}</h3>
+            <p>{isSomali ? "Urur siyaasadeed casri ah oo mideynaya Soomaalida gudaha iyo dibadda, kuna dhisan cadaalad, sinnaan, aqoon iyo dimuqraadiyad." : "A modern political movement uniting Somalis at home and abroad, founded on justice, equality, knowledge and democracy."}</p>
+          </div>
+          <div>
+            <h3>{isSomali ? "Xisbiga" : "Party"}</h3>
+            <Link href="/about">{isSomali ? "Nagu saabsan" : "About us"}</Link>
+            <Link href="/constitution">{isSomali ? "Dastuurka" : "Constitution"}</Link>
+            <Link href="/manifesto">{isSomali ? "Barnaamijka" : "Manifesto"}</Link>
+            <Link href="/leadership">{isSomali ? "Hoggaanka" : "Leadership"}</Link>
+          </div>
+          <div>
+            <h3>{isSomali ? "Ka qaybgal iyo sharci" : "Participate and legal"}</h3>
+            <Link href="/join">{isSomali ? "Xubin noqo" : "Become a member"}</Link>
+            <Link href="/elections">{isSomali ? "Doorashooyinka" : "Elections"}</Link>
+            <Link href="/privacy">{isSomali ? "Siyaasadda xogta" : "Privacy policy"}</Link>
+            <Link href="/terms">{isSomali ? "Shuruudaha isticmaalka" : "Terms of use"}</Link>
+          </div>
+        </div>
+        <div className="copyright">© 2026 {isSomali ? "Xisbiga Isbeddel-doonka Soomaaliyeed (XIS). Xuquuqdu way dhowran tahay." : "Somali Reform Party (XIS). All rights reserved."}</div>
+      </div>
+    </footer>
+  );
 }

@@ -16,6 +16,7 @@ type Election = {
   turnout_visibility: string;
   eligible_voters: number;
 };
+
 type Candidate = {
   id: string;
   election_id: string;
@@ -24,21 +25,18 @@ type Candidate = {
   photo_path: string | null;
   sort_order: number;
 };
-const adminRoles = [
-  "regional_leader",
-  "district_leader",
-  "national_executive",
-  "super_admin",
-];
+
+const adminRoles = ["regional_leader", "district_leader", "national_executive", "super_admin"];
 
 export default function Admin() {
-  const [loading, setLoading] = useState(true),
-    [allowed, setAllowed] = useState(false),
-    [role, setRole] = useState(""),
-    [message, setMessage] = useState("");
-  const [elections, setElections] = useState<Election[]>([]),
-    [candidates, setCandidates] = useState<Candidate[]>([]),
-    [selectedId, setSelectedId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [allowed, setAllowed] = useState(false);
+  const [role, setRole] = useState("");
+  const [message, setMessage] = useState("");
+  const [elections, setElections] = useState<Election[]>([]);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [selectedId, setSelectedId] = useState("");
+
   const load = useCallback(async () => {
     setLoading(true);
     setMessage("");
@@ -63,258 +61,242 @@ export default function Admin() {
 
       setRole(profile.role);
       setAllowed(true);
-      const [{ data: e, error: electionError }, { data: c, error: candidateError }] = await Promise.all([
-        supabase
-          .from("elections")
-          .select("id,title_so,description_so,starts_at,ends_at,status,results_visibility,turnout_visibility,eligible_voters")
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("election_candidates")
-          .select("id,election_id,display_name,manifesto_so,photo_path,sort_order")
-          .order("sort_order"),
-      ]);
+      const [{ data: electionData, error: electionError }, { data: candidateData, error: candidateError }] =
+        await Promise.all([
+          supabase
+            .from("elections")
+            .select("id,title_so,description_so,starts_at,ends_at,status,results_visibility,turnout_visibility,eligible_voters")
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("election_candidates")
+            .select("id,election_id,display_name,manifesto_so,photo_path,sort_order")
+            .order("sort_order"),
+        ]);
       if (electionError) throw electionError;
       if (candidateError) throw candidateError;
 
-      const electionList = (e || []) as Election[];
+      const electionList = (electionData || []) as Election[];
       setElections(electionList);
-      setCandidates((c || []) as Candidate[]);
+      setCandidates((candidateData || []) as Candidate[]);
       setSelectedId((current) => current || electionList[0]?.id || "");
     } catch (error) {
       setAllowed(false);
-      setMessage(error instanceof Error ? error.message : "Xiriirka maamulka ayaa fashilmay.");
+      setMessage(error instanceof Error ? error.message : "The admin dashboard could not be loaded.");
     } finally {
       setLoading(false);
     }
   }, []);
+
   useEffect(() => {
     queueMicrotask(() => void load());
   }, [load]);
+
   const selected = useMemo(
-    () => elections.find((x) => x.id === selectedId) || null,
+    () => elections.find((election) => election.id === selectedId) || null,
     [elections, selectedId],
   );
   const selectedCandidates = useMemo(
-    () => candidates.filter((x) => x.election_id === selectedId),
+    () => candidates.filter((candidate) => candidate.election_id === selectedId),
     [candidates, selectedId],
   );
+
   async function createElection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("Waa la kaydinayaa…");
+    setMessage("Saving...");
     const form = new FormData(event.currentTarget);
     const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
     const { count } = await supabase
       .from("profiles")
       .select("id", { count: "exact", head: true })
       .eq("membership_status", "verified");
-    const { error } = await supabase
-      .from("elections")
-      .insert({
-        title_so: String(form.get("title_so")),
-        description_so: String(form.get("description_so") || ""),
-        starts_at: new Date(String(form.get("starts_at"))).toISOString(),
-        ends_at: new Date(String(form.get("ends_at"))).toISOString(),
-        status: "scheduled",
-        results_visibility: String(form.get("results_visibility")),
-        turnout_visibility: "public",
-        is_public: true,
-        eligible_voters: count || 0,
-        created_by: user?.id,
-      });
+    const { error } = await supabase.from("elections").insert({
+      title_so: String(form.get("title_so")),
+      description_so: String(form.get("description_so") || ""),
+      starts_at: new Date(String(form.get("starts_at"))).toISOString(),
+      ends_at: new Date(String(form.get("ends_at"))).toISOString(),
+      status: "scheduled",
+      results_visibility: String(form.get("results_visibility")),
+      turnout_visibility: "public",
+      is_public: true,
+      eligible_voters: count || 0,
+      created_by: user?.id,
+    });
     if (error) {
-      setMessage(`Khalad: ${error.message}`);
+      setMessage(`Error: ${error.message}`);
       return;
     }
     event.currentTarget.reset();
-    setMessage("Doorashada waa la abuuray.");
+    setMessage("Election created successfully.");
     await load();
   }
+
   async function addCandidate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected) {
-      return;
-    }
-    if (
-      selected.status === "open" ||
-      ["closed", "certified"].includes(selected.status)
-    ) {
-      setMessage("Musharrax laguma dari karo doorasho bilaabatay.");
+    if (!selected) return;
+    if (selected.status === "open" || ["closed", "certified"].includes(selected.status)) {
+      setMessage("Candidates cannot be added after an election has started.");
       return;
     }
     const form = new FormData(event.currentTarget);
-    const { error } = await createClient()
-      .from("election_candidates")
-      .insert({
-        election_id: selected.id,
-        display_name: String(form.get("display_name")),
-        manifesto_so: String(form.get("manifesto_so") || ""),
-        photo_path: String(form.get("photo_path") || "") || null,
-        sort_order: selectedCandidates.length,
-      });
+    const { error } = await createClient().from("election_candidates").insert({
+      election_id: selected.id,
+      display_name: String(form.get("display_name")),
+      manifesto_so: String(form.get("manifesto_so") || ""),
+      photo_path: String(form.get("photo_path") || "") || null,
+      sort_order: selectedCandidates.length,
+    });
     if (error) {
-      setMessage(`Khalad: ${error.message}`);
+      setMessage(`Error: ${error.message}`);
       return;
     }
     event.currentTarget.reset();
-    setMessage("Musharraxa waa lagu daray.");
+    setMessage("Candidate added successfully.");
     await load();
   }
+
   async function changeStatus(status: string) {
     if (!selected) return;
     if (status === "open" && selectedCandidates.length < 2) {
-      setMessage("Ugu yaraan laba musharrax geli ka hor furitaanka.");
+      setMessage("Add at least two candidates before opening the election.");
       return;
     }
     const now = new Date();
-    if (
-      status === "open" &&
-      (now < new Date(selected.starts_at) || now > new Date(selected.ends_at))
-    ) {
-      setMessage(
-        "Waqtiga hadda jira waa inuu u dhexeeyaa bilowga iyo dhammaadka doorashada.",
-      );
+    if (status === "open" && (now < new Date(selected.starts_at) || now > new Date(selected.ends_at))) {
+      setMessage("The current time must be between the election start and end times.");
       return;
     }
     const { error } = await createClient()
       .from("elections")
-      .update({
-        status,
-        certified_at: status === "certified" ? new Date().toISOString() : null,
-      })
+      .update({ status, certified_at: status === "certified" ? new Date().toISOString() : null })
       .eq("id", selected.id);
     if (error) {
-      setMessage(`Khalad: ${error.message}`);
+      setMessage(`Error: ${error.message}`);
       return;
     }
-    setMessage(`Xaaladda waxaa loo beddelay: ${status}.`);
+    setMessage(`Election status changed to ${status}.`);
     await load();
   }
+
   async function removeCandidate(id: string) {
-    if (!selected || ["open", "closed", "certified"].includes(selected.status))
-      return;
-    const { error } = await createClient()
-      .from("election_candidates")
-      .delete()
-      .eq("id", id);
+    if (!selected || ["open", "closed", "certified"].includes(selected.status)) return;
+    const { error } = await createClient().from("election_candidates").delete().eq("id", id);
     if (error) {
-      setMessage(`Khalad: ${error.message}`);
+      setMessage(`Error: ${error.message}`);
       return;
     }
-    setMessage("Musharraxa waa laga saaray.");
+    setMessage("Candidate removed.");
     await load();
   }
+
   async function logout() {
-    setMessage("Waa lagaa saaraya…");
+    setMessage("Signing out...");
     const { error } = await createClient().auth.signOut();
     if (error) {
-      setMessage(`Ka bixitaanku ma hirgelin: ${error.message}`);
+      setMessage(`Sign out failed: ${error.message}`);
       return;
     }
     location.href = "/";
   }
-  if (loading)
-    return <main className="admin-state">Maamulka ayaa la hubinayaa…</main>;
-  if (!allowed)
+
+  if (loading) return <main className="admin-state">Checking administrator access...</main>;
+  if (!allowed) {
     return (
       <main className="admin-state">
-        <h1>{message ? "Maamulka lama soo qaadi karin" : "Gelitaan lama oggola"}</h1>
-        <p>{message || "Qaybtan waxaa geli kara maamulka XIS oo keliya."}</p>
-        {message && <button className="btn btn-primary" onClick={load}>Dib u tijaabi</button>}
-        {!message && <Link className="btn btn-primary" href="/">Bogga hore</Link>}
+        <h1>{message ? "The admin dashboard could not be loaded" : "Access denied"}</h1>
+        <p>{message || "Only authorized XIS administrators can access this area."}</p>
+        {message ? (
+          <button className="btn btn-primary" onClick={load}>Try again</button>
+        ) : (
+          <Link className="btn btn-primary" href="/">Home</Link>
+        )}
       </main>
     );
+  }
+
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
         <h2>XIS Admin</h2>
-        <strong>Doorashooyinka</strong>
-        <Link href="/admin/members">Xubnaha</Link>
-        <Link href="/admin/users">Awoodaha Users</Link>
-        <Link href="/admin/regions">Laamaha</Link>
+        <strong>Elections</strong>
+        <Link href="/admin/members">Members</Link>
+        <Link href="/admin/users">Users & Roles</Link>
+        <Link href="/admin/regions">Branches</Link>
         <Link href="/admin/audit">Audit Logs</Link>
-        <Link href="/admin/candidates">Musharrixiinta</Link>
-        <Link href="/admin/leaders">Hoggaanka</Link>
-        <Link href="/admin/news">Wararka</Link>
-        <Link href="/admin/documents">Dukumentiyada</Link>
+        <Link href="/admin/candidates">Candidates</Link>
+        <Link href="/admin/leaders">Leadership</Link>
+        <Link href="/admin/news">News</Link>
+        <Link href="/admin/documents">Documents</Link>
         <Link href="/admin/social-media">AI Social Media</Link>
-        <button className="admin-logout" onClick={logout}>
-          Ka bax
-        </button>
+        <button className="admin-logout" onClick={logout}>Sign out</button>
       </aside>
+
       <div className="admin-main">
         <div className="admin-heading">
           <div>
-            <div className="eyebrow">Dashboard-ka maamulka</div>
-            <h1>Maamulka doorashooyinka</h1>
+            <div className="eyebrow">Administration dashboard</div>
+            <h1>Election management</h1>
           </div>
           <div className="admin-heading-actions">
-            <Link className="btn btn-outline" href="/elections">
-              Eeg bogga dadweynaha
-            </Link>
-            <button className="btn btn-primary" onClick={logout}>
-              Ka bax
-            </button>
+            <Link className="btn btn-outline" href="/elections">View public page</Link>
+            <button className="btn btn-primary" onClick={logout}>Sign out</button>
           </div>
         </div>
-        {role === "super_admin" && <section className="super-admin-tools" aria-label="Awoodaha Super Admin"><h2>Dhammaan awoodaha Super Admin</h2><div><Link href="/admin/members"><strong>Xogta xubinnimada</strong><span>Arag, raadi, xaqiiji, diid ama haki xubnaha.</span></Link><Link href="/admin/users"><strong>Users iyo awoodaha</strong><span>Magacaab shaqaale iyo maamulayaal.</span></Link><Link href="/admin"><strong>Doorashooyinka</strong><span>Abuur, fur, xir oo ansixi doorasho.</span></Link><Link href="/admin/candidates"><strong>Musharrixiinta</strong><span>Ku dar sawir iyo xogta musharraxa.</span></Link><Link href="/admin/leaders"><strong>Hoggaanka</strong><span>Maamul hoggaanka xisbiga.</span></Link><Link href="/admin/regions"><strong>7 Maamul Goboleed</strong><span>Maamul gobollada iyo laamaha dibadda.</span></Link><Link href="/admin/news"><strong>Wararka</strong><span>Qor oo daabac wararka.</span></Link><Link href="/admin/social-media"><strong>AI Social Media</strong><span>Samee, ansixi, jadwal oo daabac qoraallada Facebook iyo website-ka.</span></Link><Link href="/admin/documents"><strong>Dukumentiyada</strong><span>Geli oo maamul faylasha.</span></Link><Link href="/admin/audit"><strong>Audit Logs</strong><span>La soco ficillada maamulka.</span></Link></div></section>}
+
+        {role === "super_admin" && (
+          <section className="super-admin-tools" aria-label="Super Admin tools">
+            <h2>Super Admin tools</h2>
+            <div>
+              <Link href="/admin/members"><strong>Membership records</strong><span>View, search, verify, reject, or suspend members.</span></Link>
+              <Link href="/admin/users"><strong>Users and roles</strong><span>Assign staff and administrator roles.</span></Link>
+              <Link href="/admin"><strong>Elections</strong><span>Create, open, close, and certify elections.</span></Link>
+              <Link href="/admin/candidates"><strong>Candidates</strong><span>Add candidate photos and profiles.</span></Link>
+              <Link href="/admin/leaders"><strong>Leadership</strong><span>Manage party leadership.</span></Link>
+              <Link href="/admin/regions"><strong>7 Federal Member States</strong><span>Manage regions and international branches.</span></Link>
+              <Link href="/admin/news"><strong>News</strong><span>Write and publish news.</span></Link>
+              <Link href="/admin/social-media"><strong>AI Social Media</strong><span>Create, approve, schedule, and publish Facebook and website posts.</span></Link>
+              <Link href="/admin/documents"><strong>Documents</strong><span>Upload and manage files.</span></Link>
+              <Link href="/admin/audit"><strong>Audit Logs</strong><span>Review administrator activity.</span></Link>
+            </div>
+          </section>
+        )}
+
         <div className="admin-warning">
-          OTP-ga email iyo SMS wali lama hawlgelin ilaa adeegyada dirista la
-          xiro. Ha furin doorasho rasmi ah kahor tijaabada amniga.
+          Email and SMS OTP are not active until delivery services are connected. Do not open an official election before security testing is complete.
         </div>
         {message && <div className="admin-message">{message}</div>}
+
         <section className="admin-grid">
           <form className="admin-card" onSubmit={createElection}>
-            <h2>Abuur doorasho</h2>
-            <label>
-              Cinwaanka
-              <input name="title_so" required />
-            </label>
-            <label>
-              Faahfaahin
-              <textarea name="description_so" rows={3} />
-            </label>
+            <h2>Create election</h2>
+            <label>Title<input name="title_so" required /></label>
+            <label>Description<textarea name="description_so" rows={3} /></label>
             <div className="two-fields">
-              <label>
-                Bilow
-                <input name="starts_at" type="datetime-local" required />
-              </label>
-              <label>
-                Dhammaad
-                <input name="ends_at" type="datetime-local" required />
-              </label>
+              <label>Starts<input name="starts_at" type="datetime-local" required /></label>
+              <label>Ends<input name="ends_at" type="datetime-local" required /></label>
             </div>
             <label>
-              Goorta natiijada la arko
-              <select
-                name="results_visibility"
-                defaultValue="public_after_close"
-              >
-                <option value="public_after_close">Marka la xiro</option>
-                <option value="public_live">Live — dadweynaha</option>
-                <option value="members_live">Live — xubnaha</option>
-                <option value="private">Qarsoodi</option>
+              Results visibility
+              <select name="results_visibility" defaultValue="public_after_close">
+                <option value="public_after_close">After the election closes</option>
+                <option value="public_live">Live — public</option>
+                <option value="members_live">Live — members only</option>
+                <option value="private">Private</option>
               </select>
             </label>
-            <button className="btn btn-primary">Abuur doorashada</button>
+            <button className="btn btn-primary">Create election</button>
           </form>
+
           <div className="admin-card">
-            <h2>Doorashooyinka jira</h2>
+            <h2>Existing elections</h2>
             {elections.length === 0 ? (
-              <p>Wali doorasho lama abuurin.</p>
+              <p>No elections have been created.</p>
             ) : (
               <label>
-                Dooro
-                <select
-                  value={selectedId}
-                  onChange={(e) => setSelectedId(e.target.value)}
-                >
-                  {elections.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.title_so} — {e.status}
-                    </option>
+                Select election
+                <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
+                  {elections.map((election) => (
+                    <option key={election.id} value={election.id}>{election.title_so} — {election.status}</option>
                   ))}
                 </select>
               </label>
@@ -323,66 +305,47 @@ export default function Admin() {
               <>
                 <div className="election-summary">
                   <strong>{selected.title_so}</strong>
-                  <span>Xaalad: {selected.status}</span>
-                  <span>Xubnaha xaqa leh: {selected.eligible_voters}</span>
-                  <span>
-                    {new Date(selected.starts_at).toLocaleString()} →{" "}
-                    {new Date(selected.ends_at).toLocaleString()}
-                  </span>
+                  <span>Status: {selected.status}</span>
+                  <span>Eligible members: {selected.eligible_voters}</span>
+                  <span>{new Date(selected.starts_at).toLocaleString()} → {new Date(selected.ends_at).toLocaleString()}</span>
                 </div>
                 <div className="status-actions">
-                  <button onClick={() => changeStatus("scheduled")}>
-                    Jadwal
-                  </button>
-                  <button onClick={() => changeStatus("open")}>Fur</button>
-                  <button onClick={() => changeStatus("closed")}>Xir</button>
-                  <button onClick={() => changeStatus("certified")}>
-                    Ansixi
-                  </button>
+                  <button onClick={() => changeStatus("scheduled")}>Schedule</button>
+                  <button onClick={() => changeStatus("open")}>Open</button>
+                  <button onClick={() => changeStatus("closed")}>Close</button>
+                  <button onClick={() => changeStatus("certified")}>Certify</button>
                 </div>
               </>
             )}
           </div>
         </section>
+
         {selected && (
           <section className="admin-grid">
             <form className="admin-card" onSubmit={addCandidate}>
-              <h2>Ku dar musharrax</h2>
-              <label>
-                Magaca
-                <input name="display_name" required />
-              </label>
-              <label>
-                Barnaamijka musharraxa
-                <textarea name="manifesto_so" rows={4} />
-              </label>
-              <label>
-                Link-ga sawirka (ikhtiyaari)
-                <input name="photo_path" type="url" placeholder="https://…" />
-              </label>
-              <button className="btn btn-primary">Ku dar</button>
+              <h2>Add candidate</h2>
+              <label>Name<input name="display_name" required /></label>
+              <label>Candidate manifesto<textarea name="manifesto_so" rows={4} /></label>
+              <label>Photo URL (optional)<input name="photo_path" type="url" placeholder="https://..." /></label>
+              <button className="btn btn-primary">Add candidate</button>
             </form>
             <div className="admin-card">
-              <h2>Musharrixiinta ({selectedCandidates.length})</h2>
+              <h2>Candidates ({selectedCandidates.length})</h2>
               {selectedCandidates.length === 0 ? (
-                <p>Wali musharrax laguma darin.</p>
+                <p>No candidates have been added.</p>
               ) : (
                 <div className="candidate-admin-list">
                   {selectedCandidates.map((candidate) => (
                     <div key={candidate.id}>
                       <span>
                         <strong>{candidate.display_name}</strong>
-                        <small>
-                          {candidate.manifesto_so || "Barnaamij lama gelin"}
-                        </small>
+                        <small>{candidate.manifesto_so || "No manifesto provided"}</small>
                       </span>
                       <button
                         onClick={() => removeCandidate(candidate.id)}
-                        disabled={["open", "closed", "certified"].includes(
-                          selected.status,
-                        )}
+                        disabled={["open", "closed", "certified"].includes(selected.status)}
                       >
-                        Ka saar
+                        Remove
                       </button>
                     </div>
                   ))}

@@ -54,8 +54,8 @@ export function Header() {
           <Link href={isEnglish ? "/" : "/so"} className="brand">
             <Image src="/xis-app-icon.png" alt="XIS" width={64} height={64} priority />
             <span>
-              {isEnglish ? "Somali Reform Party" : "Xisbiga Isbeddel-doonka"}
-              <small>{isEnglish ? "XIS" : "Soomaaliyeed · XIS"}</small>
+              Xisbiga Isbeddel-doonka
+              <small>Soomaaliyeed · XIS</small>
             </span>
           </Link>
           <div className="navlinks">
@@ -101,7 +101,7 @@ export function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <h3>{isSomali ? "Xisbiga Isbeddel-doonka Soomaaliyeed" : "Somali Reform Party"}</h3>
+            <h3>Xisbiga Isbeddel-doonka Soomaaliyeed</h3>
             <p>{isSomali ? "Urur siyaasadeed casri ah oo mideynaya Soomaalida gudaha iyo dibadda, kuna dhisan cadaalad, sinnaan, aqoon iyo dimuqraadiyad." : "A modern political movement uniting Somalis at home and abroad, founded on justice, equality, knowledge and democracy."}</p>
           </div>
           <div>
@@ -119,7 +119,7 @@ export function Footer() {
             <Link href="/terms">{isSomali ? "Shuruudaha isticmaalka" : "Terms of use"}</Link>
           </div>
         </div>
-        <div className="copyright">© 2026 {isSomali ? "Xisbiga Isbeddel-doonka Soomaaliyeed (XIS). Xuquuqdu way dhowran tahay." : "Somali Reform Party (XIS). All rights reserved."}</div>
+        <div className="copyright">© 2026 Xisbiga Isbeddel-doonka Soomaaliyeed (XIS). {isSomali ? "Xuquuqdu way dhowran tahay." : "All rights reserved."}</div>
       </div>
     </footer>
   );

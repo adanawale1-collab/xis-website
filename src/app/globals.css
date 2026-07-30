@@ -565,7 +565,7 @@ footer {
   .mobile-menu-actions .btn{text-align:center;padding:13px 10px}
 }
 @media (max-width: 600px) {
-  .brand span {
+  .brand span { font-size: 13px; line-height: 1.2; display: inline-block !important;
     display: none;
   }
   .actions .btn-outline {

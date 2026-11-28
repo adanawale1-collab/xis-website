@@ -1,0 +1,14 @@
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
+
+const ROUTES: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
+  ["/", 1, "weekly"], ["/so", 1, "weekly"], ["/about", 0.8, "monthly"], ["/manifesto", 0.8, "monthly"],
+  ["/constitution", 0.7, "monthly"], ["/regions", 0.7, "monthly"], ["/candidates", 0.7, "weekly"],
+  ["/leadership", 0.7, "monthly"], ["/elections", 0.7, "weekly"], ["/news", 0.8, "daily"],
+  ["/documents", 0.6, "monthly"], ["/join", 0.9, "monthly"], ["/contact", 0.6, "monthly"],
+  ["/privacy", 0.3, "yearly"], ["/terms", 0.3, "yearly"],
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return ROUTES.map(([path, priority, changeFrequency]) => ({ url: `${SITE_URL}${path === "/" ? "" : path}`, lastModified: new Date(), changeFrequency, priority }));
+}

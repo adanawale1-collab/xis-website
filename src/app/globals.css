@@ -403,7 +403,11 @@ footer {
 .footer-grid > div:first-child {
   max-width: 430px;
 }
-.footer-grid h3 {
+.footer-grid h3,
+.footer-grid .footer-title {
+  font-size: 1.17em;
+  font-weight: 700;
+  margin: 1em 0;
   color: #fff;
 }
 .footer-grid a {

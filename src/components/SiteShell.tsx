@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { PwaInstall } from "@/components/PwaInstall";
+import { contactEmails } from "@/data/site";
 
 const somaliLinks = [
   ["/about", "Xisbiga"],
@@ -14,6 +15,7 @@ const somaliLinks = [
   ["/leadership", "Hoggaanka"],
   ["/elections", "Doorashooyinka"],
   ["/news", "Wararka"],
+  ["/contact", "Nala soo xiriir"],
 ] as const;
 
 const englishLinks = [
@@ -24,6 +26,7 @@ const englishLinks = [
   ["/leadership", "Leadership"],
   ["/elections", "Elections"],
   ["/news", "News"],
+  ["/contact", "Contact"],
 ] as const;
 
 export function Header() {
@@ -116,7 +119,15 @@ export function Footer() {
             <Link href="/join">{isSomali ? "Xubin noqo" : "Become a member"}</Link>
             <Link href="/elections">{isSomali ? "Doorashooyinka" : "Elections"}</Link>
             <Link href="/privacy">{isSomali ? "Siyaasadda xogta" : "Privacy policy"}</Link>
+            <Link href="/delete-account">{isSomali ? "Tirtir akoonka" : "Delete account"}</Link>
             <Link href="/terms">{isSomali ? "Shuruudaha isticmaalka" : "Terms of use"}</Link>
+          </div>
+          <div>
+            <h3>{isSomali ? "Nala soo xiriir" : "Contact"}</h3>
+            <Link href="/contact">{isSomali ? "Bogga xiriirka" : "Contact page"}</Link>
+            <a href={`mailto:${contactEmails.general}`}>{contactEmails.general}</a>
+            <a href={`mailto:${contactEmails.support}`}>{contactEmails.support}</a>
+            <span>Muqdisho, Soomaaliya</span>
           </div>
         </div>
         <div className="copyright">© 2026 Xisbiga Isbeddel-doonka Soomaaliyeed (XIS). {isSomali ? "Xuquuqdu way dhowran tahay." : "All rights reserved."}</div>

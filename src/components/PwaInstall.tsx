@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -26,8 +27,10 @@ export function PwaInstall() {
   const [isIos, setIsIos] = useState(false);
 
   useEffect(() => {
-    setInstalled(isStandalone());
-    setIsIos(/iphone|ipad|ipod/i.test(window.navigator.userAgent));
+    const environmentFrame = window.requestAnimationFrame(() => {
+      setInstalled(isStandalone());
+      setIsIos(/iphone|ipad|ipod/i.test(window.navigator.userAgent));
+    });
     const capturePrompt = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as BeforeInstallPromptEvent);
@@ -39,6 +42,7 @@ export function PwaInstall() {
     window.addEventListener("beforeinstallprompt", capturePrompt);
     window.addEventListener("appinstalled", markInstalled);
     return () => {
+      window.cancelAnimationFrame(environmentFrame);
       window.removeEventListener("beforeinstallprompt", capturePrompt);
       window.removeEventListener("appinstalled", markInstalled);
     };
@@ -69,7 +73,7 @@ export function PwaInstall() {
       </button>
       {(installPrompt || isIos) && (
         <button type="button" className="pwa-install-float" onClick={install}>
-          <img src="/icons/xis-192.png" alt="" />
+          <Image src="/icons/xis-192.png" alt="" width={48} height={48} />
           <span>
             <strong>{isEnglish ? "Install XIS" : "XIS ku rakib mobilka"}</strong>
             <small>{isEnglish ? "Quick access from your home screen" : "Si fudud uga fur shaashadda mobilka"}</small>
@@ -81,7 +85,7 @@ export function PwaInstall() {
         <div className="pwa-modal-backdrop" role="presentation" onClick={() => setShowIosHelp(false)}>
           <section className="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-title" onClick={(event) => event.stopPropagation()}>
             <button className="pwa-modal-close" type="button" onClick={() => setShowIosHelp(false)} aria-label="Close">×</button>
-            <img src="/icons/xis-192.png" alt="XIS" />
+            <Image src="/icons/xis-192.png" alt="XIS" width={96} height={96} />
             <h2 id="pwa-title">{isEnglish ? "Install the XIS app" : "Ku rakib app-ka XIS"}</h2>
             <p>
               {isIos

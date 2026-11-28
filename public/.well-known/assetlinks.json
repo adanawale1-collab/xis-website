@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "so.xis.app",
+      "sha256_cert_fingerprints": [
+        "04:9B:9B:90:66:06:A9:04:5D:13:C7:EF:CF:BB:4D:4B:42:34:72:76:8C:AC:BF:A8:B0:78:A8:E0:B7:6E:E7:90"
+      ]
+    }
+  }
+]

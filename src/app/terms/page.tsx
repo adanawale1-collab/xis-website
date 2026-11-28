@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { pageMeta } from "@/lib/seo";
 import { contactEmails } from "@/data/site";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Shuruudaha isticmaalka iyo xubinimada",
-  description: "Shuruudaha isticmaalka adeegyada iyo xubinimada XIS.",
-};
+  description: "Shuruudaha isticmaalka website-ka iyo app-ka XIS iyo xeerarka xubinimada: u-qalmitaanka, xuquuqda iyo waajibaadka xubnaha.",
+  path: "/terms",
+});
 
 export default function Terms() {
   return (

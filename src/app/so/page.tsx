@@ -1,6 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { pillars, regions, stats } from "@/data/site";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "XIS — Xisbiga Isbeddel-doonka Soomaaliyeed",
+  absolute: true,
+  description: "Ku biir dhaqdhaqaaq Soomaaliyeed oo casri ah, hufan, kana shaqaynaya in qof kasta codkiisu yeesho awood dhab ah—gudaha dalka iyo qurba-joogtaba.",
+  path: "/so",
+  languages: { en: "/", so: "/so", "x-default": "/" },
+});
 
 export default function SomaliHome() {
   return (

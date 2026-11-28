@@ -1,10 +1,13 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { contactEmails } from "@/data/site";
 
-export const metadata = {
+// /delete-account re-exports this page and its metadata; both point their canonical at /data-deletion.
+export const metadata = pageMeta({
   title: "Tirtir akoonka iyo xogta",
-  description: "Sida loo codsado tirtiridda akoonka XIS iyo xogta la xiriirta.",
-};
+  description: "Sida loo codsado tirtiridda akoonka XIS iyo xogta la xiriirta, oo ay ku jiraan xogta website-ka, app-ka iyo adeegyada Meta.",
+  path: "/data-deletion",
+});
 
 const deletionSubject = encodeURIComponent("Codsi tirtiridda akoonka XIS");
 

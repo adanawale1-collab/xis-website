@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { pageMeta } from "@/lib/seo";
 import { contactEmails } from "@/data/site";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Siyaasadda ilaalinta xogta",
-  description: "Sida XIS u ururiyo, u isticmaalo, u kaydiyo una tirtiro xogta isticmaaleyaasha.",
-};
+  description: "Siyaasadda ilaalinta xogta ee XIS: sida xisbigu u ururiyo, u isticmaalo, u kaydiyo una tirtiro xogta xubnaha iyo isticmaaleyaasha.",
+  path: "/privacy",
+});
 
 export default function Privacy() {
   return (

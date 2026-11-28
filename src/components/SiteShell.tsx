@@ -104,18 +104,18 @@ export function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <h3>Xisbiga Isbeddel-doonka Soomaaliyeed</h3>
+            <p className="footer-title">Xisbiga Isbeddel-doonka Soomaaliyeed</p>
             <p>{isSomali ? "Urur siyaasadeed casri ah oo mideynaya Soomaalida gudaha iyo dibadda, kuna dhisan cadaalad, sinnaan, aqoon iyo dimuqraadiyad." : "A modern political movement uniting Somalis at home and abroad, founded on justice, equality, knowledge and democracy."}</p>
           </div>
           <div>
-            <h3>{isSomali ? "Xisbiga" : "Party"}</h3>
+            <p className="footer-title">{isSomali ? "Xisbiga" : "Party"}</p>
             <Link href="/about">{isSomali ? "Nagu saabsan" : "About us"}</Link>
             <Link href="/constitution">{isSomali ? "Dastuurka" : "Constitution"}</Link>
             <Link href="/manifesto">{isSomali ? "Barnaamijka" : "Manifesto"}</Link>
             <Link href="/leadership">{isSomali ? "Hoggaanka" : "Leadership"}</Link>
           </div>
           <div>
-            <h3>{isSomali ? "Ka qaybgal iyo sharci" : "Participate and legal"}</h3>
+            <p className="footer-title">{isSomali ? "Ka qaybgal iyo sharci" : "Participate and legal"}</p>
             <Link href="/join">{isSomali ? "Xubin noqo" : "Become a member"}</Link>
             <Link href="/elections">{isSomali ? "Doorashooyinka" : "Elections"}</Link>
             <Link href="/privacy">{isSomali ? "Siyaasadda xogta" : "Privacy policy"}</Link>
@@ -123,7 +123,7 @@ export function Footer() {
             <Link href="/terms">{isSomali ? "Shuruudaha isticmaalka" : "Terms of use"}</Link>
           </div>
           <div>
-            <h3>{isSomali ? "Nala soo xiriir" : "Contact"}</h3>
+            <p className="footer-title">{isSomali ? "Nala soo xiriir" : "Contact"}</p>
             <Link href="/contact">{isSomali ? "Bogga xiriirka" : "Contact page"}</Link>
             <a href={`mailto:${contactEmails.general}`}>{contactEmails.general}</a>
             <a href={`mailto:${contactEmails.support}`}>{contactEmails.support}</a>

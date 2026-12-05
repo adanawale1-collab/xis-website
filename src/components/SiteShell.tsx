@@ -112,6 +112,7 @@ export function Footer() {
             <Link href="/about">{isSomali ? "Nagu saabsan" : "About us"}</Link>
             <Link href="/constitution">{isSomali ? "Dastuurka" : "Constitution"}</Link>
             <Link href="/manifesto">{isSomali ? "Barnaamijka" : "Manifesto"}</Link>
+            <Link href="/documents">{isSomali ? "Dukumentiyada" : "Documents"}</Link>
             <Link href="/leadership">{isSomali ? "Hoggaanka" : "Leadership"}</Link>
           </div>
           <div>

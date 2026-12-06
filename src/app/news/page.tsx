@@ -1,7 +1,8 @@
-"use client";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createPublicSupabaseClient } from "@/lib/supabase/server";
+import Link from "next/link";
+import { DirectoryHelp } from "@/components/directory-help";
+export const dynamic = "force-dynamic";
 type Post = {
   id: string;
   title_so: string;
@@ -10,30 +11,28 @@ type Post = {
   cover_path: string | null;
   published_at: string | null;
 };
-export default function News() {
-  const [posts, setPosts] = useState<Post[]>([]),
-    [loading, setLoading] = useState(true);
-  const load = useCallback(async () => {
-    const { data } = await createClient()
+export default async function News() {
+  const db = createPublicSupabaseClient();
+  let posts: Post[] = [],
+    failed = false;
+  try {
+    const result = await db
       .from("posts")
       .select("id,title_so,excerpt_so,body_so,cover_path,published_at")
       .eq("status", "published")
       .order("published_at", { ascending: false });
-    setPosts((data || []) as Post[]);
-    setLoading(false);
-  }, []);
-  useEffect(() => {
-    const t = setTimeout(load, 0);
-    return () => clearTimeout(t);
-  }, [load]);
+    failed = Boolean(result.error);
+    posts = (result.data || []) as unknown as Post[];
+  } catch {
+    failed = true;
+  }
   function url(p: string | null) {
     return p
-      ? createClient().storage.from("public-media").getPublicUrl(p).data
-          .publicUrl
+      ? db.storage.from("public-media").getPublicUrl(p).data.publicUrl
       : "";
   }
   return (
-    <main>
+    <main lang="so">
       <div className="page-hero">
         <div className="container">
           <div className="eyebrow">Wararka XIS</div>
@@ -46,8 +45,15 @@ export default function News() {
       </div>
       <section>
         <div className="container news-public-grid">
-          {loading ? (
-            <div className="panel">Wararka ayaa la soo qaadayaa…</div>
+          {failed ? (
+            <div className="panel" role="status">
+              <h2>Xogta hadda lama soo qaadi karo</h2>
+              <p>
+                Cilad farsamo ayaa dhacday. Tani ma caddaynayso in diiwaannadu
+                madhan yihiin.
+              </p>
+              <Link href="/news">Dib u fur bogga</Link>
+            </div>
           ) : posts.length === 0 ? (
             <div className="panel">
               <h2>Wali war lama daabicin</h2>
@@ -66,7 +72,9 @@ export default function News() {
                 <div>
                   <small>
                     {p.published_at
-                      ? new Date(p.published_at).toLocaleDateString()
+                      ? new Date(p.published_at).toLocaleDateString("en-GB", {
+                          timeZone: "UTC",
+                        })
                       : "XIS"}
                   </small>
                   <h2>{p.title_so}</h2>
@@ -81,6 +89,7 @@ export default function News() {
           )}
         </div>
       </section>
+      <DirectoryHelp kind="news" />
     </main>
   );
 }

@@ -57,3 +57,19 @@ test("Leadership distinguishes no published records from appointment/election cl
   const withUnrelatedCookie = await page("/leadership", "sb-unrelated-auth-token=invalid-test-value");
   assert.equal(withUnrelatedCookie.main, rendered.main);
 });
+
+test("Contact keeps verified public channels and useful support instructions", async () => {
+ const {main}=await page('/contact');
+ for(const target of ['mailto:info@xis.so','mailto:support@xis.so','/privacy','/delete-account']) assert.ok(main.includes(`href="${target}"`));
+});
+for(const [path,table,field,empty] of [['/candidates','candidates','full_name','Wali musharrax lama daabicin'],['/news','posts','title_so','Wali war lama daabicin']]) {
+ test(`${path} exposes only anonymous published records in server HTML`, async()=>{
+  const [names,rendered]=await Promise.all([published(table,field),page(path)]);
+  for(const name of names) assert.ok(rendered.main.includes(escape(name)));
+  if(!names.length) assert.ok(rendered.main.includes(empty));
+  assert.ok(rendered.response.headers.get('cache-control')?.includes('no-store'));
+  assert.ok(!rendered.main.includes('Xogta ayaa la soo qaadayaa'));
+  const unrelated=await page(path,'sb-unrelated-auth-token=invalid-test-value');
+  assert.equal(unrelated.main,rendered.main);
+ });
+}

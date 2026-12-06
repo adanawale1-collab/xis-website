@@ -27,6 +27,7 @@ export default async function News() {
     failed = true;
   }
   function url(p: string | null) {
+    if (p?.startsWith("https://ysisqvhtnwjcaklmjxrp.supabase.co/storage/v1/object/public/")) return p;
     return p
       ? db.storage.from("public-media").getPublicUrl(p).data.publicUrl
       : "";

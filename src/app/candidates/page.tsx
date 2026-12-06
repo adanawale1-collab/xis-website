@@ -31,6 +31,7 @@ export default async function CandidatesPage() {
     failed = true;
   }
   function url(path: string | null) {
+    if (path?.startsWith("https://ysisqvhtnwjcaklmjxrp.supabase.co/storage/v1/object/public/")) return path;
     return path
       ? db.storage.from("public-media").getPublicUrl(path).data.publicUrl
       : "";

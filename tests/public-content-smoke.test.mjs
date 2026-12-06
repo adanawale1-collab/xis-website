@@ -73,3 +73,15 @@ for(const [path,table,field,empty] of [['/candidates','candidates','full_name','
   assert.equal(unrelated.main,rendered.main);
  });
 }
+
+test("Published news cover images are loadable through the image optimiser", async()=>{
+ const {main}=await page('/news');
+ const sources=[...main.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1].replaceAll('&amp;','&'));
+ for(const source of sources){
+  const imageUrl=new URL(source,base);
+  assert.equal(imageUrl.origin,base.origin);
+  const response=await fetch(imageUrl,{signal:AbortSignal.timeout(20000)});
+  assert.equal(response.status,200,'Published cover must load');
+  assert.ok(response.headers.get('content-type')?.startsWith('image/'));
+ }
+});

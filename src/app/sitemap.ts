@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 
 const ROUTES: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
+  ["/guides", 0.6, "monthly"], ["/guides/helidda-dukumentiyada-dadweynaha", 0.6, "monthly"],
   ["/", 1, "weekly"], ["/so", 1, "weekly"], ["/about", 0.8, "monthly"], ["/manifesto", 0.8, "monthly"],
   ["/constitution", 0.7, "monthly"], ["/regions", 0.7, "monthly"], ["/candidates", 0.7, "weekly"],
   ["/leadership", 0.7, "monthly"], ["/elections", 0.7, "weekly"], ["/news", 0.8, "daily"],

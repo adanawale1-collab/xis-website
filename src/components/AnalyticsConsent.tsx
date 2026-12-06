@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 const ID = "G-5KLWGGP6DM";
 const HOSTS = ["xis.so","www.xis.so"];
-const PUBLIC_PATHS = ["/","/so","/about","/manifesto","/constitution","/regions","/news","/documents","/privacy","/terms"];
+const PUBLIC_PATHS = ["/","/so","/about","/manifesto","/constitution","/regions","/news","/documents","/privacy","/terms","/guides","/guides/helidda-dukumentiyada-dadweynaha"];
 const KEY = "site-analytics-consent-v1";
 type Choice = "accepted" | "rejected";
 function subscribe(callback: () => void) {

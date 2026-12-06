@@ -2,7 +2,8 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Hoggaanka XIS",
-  description: "Baro hoggaanka rasmiga ah ee Xisbiga Isbeddel-doonka Soomaaliyeed (XIS), oo lagu doortay codka xubnaha si hufan.",
+  description:
+    "Xogta hoggaanka XIS ee loo daabacay dadweynaha: magacyo, xilal iyo taariikh nololeed marka diiwaannada la soo bandhigo.",
   path: "/leadership",
 });
 

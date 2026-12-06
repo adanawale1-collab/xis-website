@@ -1,8 +1,9 @@
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Maamul goboleedyada iyo laamaha XIS",
-  description: "Maamul goboleedyada iyo laamaha dibadda ee Xisbiga Isbeddel-doonka Soomaaliyeed (XIS). XIS wuxuu u furan yahay Soomaalida waddan kasta oo ay joogaan.",
+  title: "Gobollada iyo laamaha XIS",
+  description:
+    "Diiwaannada gobollada iyo laamaha XIS ee la daabacay, faahfaahinta la heli karo iyo sida loo weydiiyo xog ama sixid.",
   path: "/regions",
 });
 

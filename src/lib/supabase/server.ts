@@ -11,8 +11,7 @@ function projectUrl() {
 
 function publishableKey() {
   return (
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    fallbackPublishableKey
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || fallbackPublishableKey
   );
 }
 
@@ -35,10 +34,28 @@ export async function createServerSupabaseClient() {
   });
 }
 
+/** Public reads do not inherit visitor cookies or an administrator session. */
+export function createPublicSupabaseClient() {
+  return createClient(projectUrl(), publishableKey(), {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+    global: {
+      fetch: (input, init) =>
+        fetch(input, {
+          ...init,
+          cache: "no-store",
+          signal: init?.signal ?? AbortSignal.timeout(8000),
+        }),
+    },
+  });
+}
+
 export function createAdminSupabaseClient() {
   const secret =
-    process.env.SUPABASE_SECRET_KEY ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!secret) {
     throw new Error("SUPABASE_SECRET_KEY lama dejin.");

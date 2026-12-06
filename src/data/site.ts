@@ -11,7 +11,7 @@ export const pillars = [
   {icon:"04",title:"Qurba-joogta",body:"Ka-qaybgal siyaasadeed oo ammaan ah, laba luqadoodna ku shaqeeya meel kasta oo dunida ah."}
 ];
 export const pages: Record<string,{title:string;eyebrow:string;body:string}> = {
-  about:{eyebrow:"Nagu saabsan",title:"Isbeddel dhab ah oo ay horseedaan muwaadiniintu",body:"Xisbiga Isbeddel-doonka Soomaaliyeed (XIS), ama Somali Reform Party, waa xisbi ku dhisan cadaalad, sinnaan, aqoon iyo ka-qaybgal dimuqraadi ah. Xarunta dhexe waa Muqdisho, laamaha xisbigu waxay gaari doonaan gobollada iyo jaaliyadaha dibadda."},
+  about:{eyebrow:"Nagu saabsan",title:"Xisbiga Isbeddel-doonka Soomaaliyeed",body:"Macluumaadka guud ee XIS, magacyada website-ka lagu isticmaalo iyo meelaha laga helo barnaamijka, dastuurka, dukumentiyada, gobollada iyo hoggaanka la daabacay."},
   manifesto:{eyebrow:"Aragtida & Himilada",title:"Soomaaliya ka madax-bannaan eex, qabyaalad iyo dib-u-dhac",body:"Waxaan dhisaynaa qaran dhalinyaradu horseed u yihiin, muwaadin kastana xuquuqdiisa ka helo meel kasta oo uu joogo. Barnaamijkeennu wuxuu mudnaan siinayaa shaqo-abuurka, garsoorka madax-bannaan, waxbarashada, teknoolajiyada iyo ka-qaybgalka qurba-joogta."},
   constitution:{eyebrow:"Dastuurka",title:"Xeerar cad, xubinimo furan iyo dimuqraadiyad toos ah",body:"Dastuurka XIS wuxuu qeexayaa magaca, astaanta, xubinnimada laga bilaabo 15 sano, xuquuqda iyo waajibaadka xubnaha, iyo habka doorashooyinka gudaha ee lagu xaqiijinayo OTP."},
   candidates:{eyebrow:"Doorashooyinka",title:"Musharrixiin ay xubnuhu si toos ah u doortaan",body:"Marka diiwaangelinta musharrixiintu furanto, boggan waxaa ka muuqan doona sawirka, taariikh nololeedka, jagada, gobolka, barnaamijka iyo muuqaalka olole ee musharrax kasta."},

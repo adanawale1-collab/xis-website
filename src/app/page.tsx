@@ -1,3 +1,4 @@
+import { publicDescriptions } from "@/lib/public-descriptions";
 import Link from "next/link";
 import Image from "next/image";
 import { pageMeta } from "@/lib/seo";
@@ -5,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "XIS — Somali Reform Party | Xisbiga Isbeddel-doonka",
   absolute: true,
-  description: "The Somali Reform Party (XIS) is a modern, democratic and inclusive movement open to Somalis in every country. Somalis aged 15 and over can join as members.",
+  description: publicDescriptions.home,
   path: "/",
   locale: "en_GB",
   languages: { en: "/", so: "/so", "x-default": "/" },

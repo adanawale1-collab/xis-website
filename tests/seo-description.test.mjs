@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {clip} from '../src/lib/seo.ts';
+test('preserves complete sentences without ellipsis or a broken long-word overflow',()=>{const t='A complete sentence. '+ 'Another lengthy sentence about published documents and their reference information. '.repeat(4);assert.equal(clip(t),'A complete sentence. Another lengthy sentence about published documents and their reference information.');assert.ok(!clip('word '.repeat(100)).includes('…'));assert.ok(clip('x'.repeat(200)).length<=155);});

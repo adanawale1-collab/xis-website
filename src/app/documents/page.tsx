@@ -10,6 +10,11 @@ type Doc = {
   storage_bucket: string;
   created_at: string;
 };
+// Official party documents shipped with the site (public/documents). Always listed, even when no database records are public.
+const OFFICIAL = [
+  { title: "Dastuurka Xisbiga Isbeddel-doonka Soomaaliyeed (XIS)", category: "Dastuur", note: "Qoraalka dastuurka ee ku-meel-gaarka ah · 2026", href: "/documents/Dastuurka-XIS.pdf" },
+  { title: "Aragtida, Himilada iyo Barnaamijka Siyaasadeed ee XIS", category: "Barnaamij siyaasadeed", note: "Barnaamijka siyaasadeed ee rasmiga ah · 2026", href: "/documents/Barnaamijka-Siyaasadeed-XIS.pdf" },
+];
 export default function Documents() {
   const [docs, setDocs] = useState<Doc[]>([]),
     [loading, setLoading] = useState(true),
@@ -49,14 +54,19 @@ export default function Documents() {
       </div>
       <section>
         <div className="container document-public-grid">
-          {loading ? (
-            <div className="panel">Dukumentiyada ayaa la soo qaadayaa…</div>
-          ) : failed ? (
-            <div className="panel" role="alert"><p>Dukumentiyada hadda lama soo qaadi karin. Tani ma xaqiijinayso in dukumenti aanu jirin.</p><button type="button" className="btn btn-outline" onClick={load}>Mar kale isku day</button></div>
-          ) : docs.length === 0 ? (
-            <div className="panel">
-              <h2>Wali dukumenti lama daabicin</h2>
-            </div>
+          {OFFICIAL.map((d) => (
+            <article key={d.href}>
+              <div className="document-icon">PDF</div>
+              <div>
+                <small>{d.category}</small>
+                <h2>{d.title}</h2>
+                <span>{d.note}</span>
+                <a className="btn btn-primary" href={d.href} target="_blank" rel="noreferrer">Fur / Soo dejiso</a>
+              </div>
+            </article>
+          ))}
+          {loading ? null : failed ? (
+            <div className="panel" role="alert"><p>Dukumentiyada kale hadda lama soo qaadi karin.</p><button type="button" className="btn btn-outline" onClick={load}>Mar kale isku day</button></div>
           ) : (
             docs.map((d) => (
               <article key={d.id}>

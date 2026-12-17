@@ -2,6 +2,7 @@ import { publicDescriptions } from "@/lib/public-descriptions";
 import Link from "next/link";
 import Image from "next/image";
 import { pageMeta } from "@/lib/seo";
+import { directoryPublished } from "@/data/site";
 
 export const metadata = pageMeta({
   title: "XIS — Somali Reform Party | Xisbiga Isbeddel-doonka",
@@ -79,10 +80,10 @@ export default function Home() {
       </section>
       <section>
         <div className="container cta">
-          <div><h2>Explore XIS</h2><p>View candidates, leadership, branches, documents and election results.</p></div>
+          <div><h2>Explore XIS</h2><p>Read the party documents, see the federal member state branches and follow internal elections.</p></div>
           <div className="hero-actions">
-            <Link className="btn btn-primary" href="/candidates">Candidates</Link>
-            <Link className="btn btn-outline" href="/leadership">Leadership</Link>
+            {directoryPublished.candidates ? <Link className="btn btn-primary" href="/candidates">Candidates</Link> : <Link className="btn btn-primary" href="/documents">Documents</Link>}
+            {directoryPublished.leadership ? <Link className="btn btn-outline" href="/leadership">Leadership</Link> : <Link className="btn btn-outline" href="/regions">Branches</Link>}
             <Link className="btn btn-outline" href="/elections">Elections</Link>
           </div>
         </div>

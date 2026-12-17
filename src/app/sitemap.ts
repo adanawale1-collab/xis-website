@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
+import { directoryPublished } from "@/data/site";
 
 const ROUTES: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
   ["/guides", 0.6, "monthly"], ["/guides/wax-ka-beddelka-xeerka-doorashooyinka-2026", 0.6, "monthly"], ["/guides/helidda-dukumentiyada-dadweynaha", 0.6, "monthly"], ["/guides/kala-garashada-bogga-iyo-dukumentiga", 0.6, "monthly"], ["/guides/hubinta-taariikhda-dukumentiga", 0.6, "monthly"], ["/guides/soo-sheegidda-link-jaban", 0.6, "monthly"],
@@ -11,5 +12,5 @@ const ROUTES: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]]
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ROUTES.map(([path, priority, changeFrequency]) => ({ url: `${SITE_URL}${path === "/" ? "" : path}`, lastModified: new Date(), changeFrequency, priority }));
+  return ROUTES.filter(([path]) => !((path === "/leadership" && !directoryPublished.leadership) || (path === "/candidates" && !directoryPublished.candidates))).map(([path, priority, changeFrequency]) => ({ url: `${SITE_URL}${path === "/" ? "" : path}`, lastModified: new Date(), changeFrequency, priority }));
 }

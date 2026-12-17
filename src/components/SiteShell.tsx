@@ -5,7 +5,10 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { PwaInstall } from "@/components/PwaInstall";
-import { contactEmails } from "@/data/site";
+import { contactEmails, directoryPublished } from "@/data/site";
+
+const visible = (href: string) =>
+  !((href === "/leadership" && !directoryPublished.leadership) || (href === "/candidates" && !directoryPublished.candidates));
 
 const somaliLinks = [
   ["/about", "Xisbiga"],
@@ -34,7 +37,7 @@ export function Header() {
   const pathname = usePathname();
   const isSomali = pathname === "/so" || pathname.startsWith("/so/");
   const isEnglish = !isSomali;
-  const links = isSomali ? somaliLinks : englishLinks;
+  const links = (isSomali ? somaliLinks : englishLinks).filter(([href]) => visible(href));
 
   if (pathname.startsWith("/admin")) return null;
 
@@ -114,7 +117,7 @@ export function Footer() {
             <Link href="/manifesto">{isSomali ? "Barnaamijka" : "Manifesto"}</Link>
             <Link href="/documents">{isSomali ? "Dukumentiyada" : "Documents"}</Link>
             <Link href="/guides">{isSomali ? "Hagitaanka website-ka" : "Website guides"}</Link>
-            <Link href="/leadership">{isSomali ? "Hoggaanka" : "Leadership"}</Link>
+            {directoryPublished.leadership && <Link href="/leadership">{isSomali ? "Hoggaanka" : "Leadership"}</Link>}
           </div>
           <div>
             <p className="footer-title">{isSomali ? "Ka qaybgal iyo sharci" : "Participate and legal"}</p>

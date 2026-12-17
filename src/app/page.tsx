@@ -66,6 +66,18 @@ export default function Home() {
         </div>
       </section>
       <section>
+        <div className="container">
+          <div className="section-head"><div className="eyebrow">How the party works</div><h2>Open membership and member-led selection</h2><p>These points summarise the party&apos;s published constitution and political programme, available in Somali on the documents page.</p></div>
+          <div className="cards">
+            <article className="card"><h3>Registration</h3><p>Members register through the official website with their full name, phone number, email address, age and current location. The headquarters is in Mogadishu, with regional, district and diaspora offices provided for in the constitution.</p></article>
+            <article className="card"><h3>Who votes in what</h3><p>All verified members vote for party leadership. Members in a constituency take part in selecting its parliamentary candidates, and members born in or living in a region vote for its regional bodies.</p></article>
+            <article className="card"><h3>No clan or money selection</h3><p>The programme rejects candidate selection based on clan or financial influence. Candidates are chosen through online primaries in which registered members participate directly.</p></article>
+            <article className="card"><h3>Four programme pillars</h3><p>Youth empowerment, economic reform, education and technology, and diaspora participation, including a bilingual Somali and English website for taking part online.</p></article>
+          </div>
+          <p>Read the <Link href="/constitution">constitution</Link>, the <Link href="/manifesto">political programme</Link> and the <Link href="/guides">guides</Link>, or download the original files from <Link href="/documents">documents</Link>.</p>
+        </div>
+      </section>
+      <section>
         <div className="container cta">
           <div><h2>Explore XIS</h2><p>View candidates, leadership, branches, documents and election results.</p></div>
           <div className="hero-actions">

@@ -44,6 +44,18 @@ export default function SomaliHome() {
         </div>
       </section>
       <section className="band"><div className="container"><div className="section-head"><div className="eyebrow">Laamaha XIS</div><h2>Hal xisbi, 7 Maamul Goboleed</h2></div><div className="region-grid">{regions.map((region) => <div className="region" key={region}>{region}</div>)}</div></div></section>
+      <section>
+        <div className="container">
+          <div className="section-head"><div className="eyebrow">Sida XIS u shaqeeyo</div><h2>Xubinnimo furan iyo doorashooyin gudaha oo hufan</h2><p>Qodobbadan waxaa laga soo qaatay dastuurka iyo barnaamijka siyaasadeed ee rasmiga ah ee xisbiga.</p></div>
+          <div className="cards">
+            <article className="card"><h3>Xubinnimo meel kasta</h3><p>Soomaali kasta oo gaaray 15 sano wuxuu xubin ku noqon karaa mareegta rasmiga ah, meel kasta oo uu dunida ka joogo. Is-diiwaangelintu waxay u baahan tahay magaca buuxa, taleefanka, email-ka, da&apos;da iyo goobta uu deggan yahay.</p></article>
+            <article className="card"><h3>Doorashooyin online ah</h3><p>Hoggaanka xisbiga waxaa doorta xubnaha xaqiijisan. Is-reeb-reebka xildhibaannada waxaa ka codeeya xubnaha deegaanka, maamulada gobolladana xubnaha u dhashay ama deggan gobolka.</p></article>
+            <article className="card"><h3>Cod la xaqiijiyay</h3><p>Codayn kasta waxaa lagu xaqiijiyaa kood hal mar ah (OTP) oo loo diro taleefanka ama email-ka xubinta, si loo ilaaliyo hufnaanta doorashada.</p></article>
+            <article className="card"><h3>Qabiil iyo lacag la&apos;aan</h3><p>Barnaamijka XIS wuxuu diidayaa xulasho ku dhisan qabiil ama saamaynta lacagta. Musharrixiinta waxaa lagu soo xulaa is-reeb-reeb ay xubnuhu si toos ah uga qayb galaan.</p></article>
+          </div>
+          <p>Akhri <Link href="/constitution">dastuurka</Link>, <Link href="/manifesto">barnaamijka siyaasadeed</Link> iyo <Link href="/guides">hagitaannada</Link>, ama eeg <Link href="/elections">doorashooyinka gudaha</Link>.</p>
+        </div>
+      </section>
       <section><div className="container"><div className="cta"><div><h2>Noqo qayb ka mid ah isbeddelka</h2><p>Xubin kasta wuxuu xaq u leeyahay ka-qaybgal, cod iyo fursad hoggaamineed.</p></div><Link className="btn" style={{ background: "white", color: "#087fba" }} href="/join">Is-diiwaangeli hadda</Link></div></div></section>
     </main>
   );

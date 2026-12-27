@@ -3,10 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isEnglishPath } from "@/data/site";
 
 const ID = "G-5KLWGGP6DM";
 const HOSTS = ["xis.so","www.xis.so"];
-const PUBLIC_PATHS = ["/","/so","/about","/manifesto","/constitution","/regions","/news","/documents","/privacy","/terms","/guides","/guides/wax-ka-beddelka-xeerka-doorashooyinka-2026","/guides/helidda-dukumentiyada-dadweynaha","/guides/kala-garashada-bogga-iyo-dukumentiga","/guides/hubinta-taariikhda-dukumentiga","/guides/soo-sheegidda-link-jaban"];
+const PUBLIC_PATHS = ["/","/en","/about","/manifesto","/constitution","/regions","/news","/documents","/privacy","/terms","/guides","/guides/wax-ka-beddelka-xeerka-doorashooyinka-2026","/guides/helidda-dukumentiyada-dadweynaha","/guides/kala-garashada-bogga-iyo-dukumentiga","/guides/hubinta-taariikhda-dukumentiga","/guides/soo-sheegidda-link-jaban"];
 const KEY = "site-analytics-consent-v1";
 type Choice = "accepted" | "rejected";
 function subscribe(callback: () => void) {
@@ -100,16 +101,17 @@ export default function AnalyticsConsent() {
   }
 
   if (!ready || !publicPage) return null;
+  const en = isEnglishPath(pathname);
   const button = { border: "1px solid #64748b", borderRadius: 6, padding: "8px 12px", cursor: "pointer", background: "#fff", color: "#0f172a", font: "inherit" };
   return <>
-    {(choice === null || editing) ? <section role="region" aria-label="Analytics preferences" style={{ position: "fixed", bottom: 12, left: 12, right: 12, margin: "auto", maxWidth: 620, zIndex: 9999, padding: 16, borderRadius: 10, background: "#fff", color: "#0f172a", border: "1px solid #64748b", boxShadow: "0 4px 24px #0002", fontSize: 14 }}>
-      <p style={{ margin: "0 0 12px" }}>Allow Google Analytics cookies to measure visits to our public pages? This is optional. You can change your choice at any time.</p>
+    {(choice === null || editing) ? <section role="region" aria-label={en ? "Analytics preferences" : "Doorashada analytics-ka"} style={{ position: "fixed", bottom: 12, left: 12, right: 12, margin: "auto", maxWidth: 620, zIndex: 9999, padding: 16, borderRadius: 10, background: "#fff", color: "#0f172a", border: "1px solid #64748b", boxShadow: "0 4px 24px #0002", fontSize: 14 }}>
+      <p style={{ margin: "0 0 12px" }}>{en ? "Allow Google Analytics cookies to measure visits to our public pages? This is optional. You can change your choice at any time." : "Ma oggoshahay cookies-ka Google Analytics si aan u cabbirno booqashooyinka boggaga dadweynaha? Waa ikhtiyaari. Doorashadaada mar kasta waad beddeli kartaa."}</p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <button type="button" style={button} onClick={() => choose("accepted")}>Allow analytics</button>
-        <button type="button" style={button} onClick={() => choose("rejected")}>Reject analytics</button>
-        <Link href="/privacy" style={{ color: "#164e63", alignSelf: "center" }}>Privacy policy</Link>
+        <button type="button" style={button} onClick={() => choose("accepted")}>{en ? "Allow analytics" : "Oggolow"}</button>
+        <button type="button" style={button} onClick={() => choose("rejected")}>{en ? "Reject analytics" : "Diid"}</button>
+        <Link href="/privacy" style={{ color: "#164e63", alignSelf: "center" }}>{en ? "Privacy policy" : "Siyaasadda xogta"}</Link>
       </div>
-    </section> : <button type="button" style={{ ...button, position: "fixed", bottom: 8, left: 8, zIndex: 9998, fontSize: 12 }} onClick={() => setEditing(true)}>Analytics preferences</button>}
+    </section> : <button type="button" style={{ ...button, position: "fixed", bottom: 8, left: 8, zIndex: 9998, fontSize: 12 }} onClick={() => setEditing(true)}>{en ? "Analytics preferences" : "Doorashada analytics-ka"}</button>}
   </>;
 }
 

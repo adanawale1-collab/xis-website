@@ -1,5 +1,6 @@
 "use client";
 
+import { isEnglishPath } from "@/data/site";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -19,8 +20,7 @@ function isStandalone() {
 
 export function PwaInstall() {
   const pathname = usePathname();
-  const isSomali = pathname === "/so" || pathname.startsWith("/so/");
-  const isEnglish = !isSomali;
+  const isEnglish = isEnglishPath(pathname);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [showIosHelp, setShowIosHelp] = useState(false);

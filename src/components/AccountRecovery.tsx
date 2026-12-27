@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import { passwordError } from '@/lib/member-journey';
+import { createClient, createRecoveryClient } from '@/lib/supabase/client';
+import { passwordError, recoveryTokens } from '@/lib/member-journey';
 
 export function EmailHelpForm({kind}: {kind: 'recovery' | 'confirmation'}) {
   const [busy,setBusy] = useState(false);
@@ -20,10 +20,9 @@ export function EmailHelpForm({kind}: {kind: 'recovery' | 'confirmation'}) {
     const email = String(new FormData(event.currentTarget).get('email') || '').trim();
     setBusy(true); setMessage('');
     try {
-      const auth = createClient().auth;
       const result = kind === 'recovery'
-        ? await auth.resetPasswordForEmail(email,{redirectTo:`${location.origin}/auth/callback?next=/reset-password`})
-        : await auth.resend({type:'signup',email,options:{emailRedirectTo:`${location.origin}/login`}});
+        ? await createRecoveryClient().auth.resetPasswordForEmail(email,{redirectTo:`${location.origin}/reset-password`})
+        : await createClient().auth.resend({type:'signup',email,options:{emailRedirectTo:`${location.origin}/login`}});
       if (result.error && ['over_email_send_rate_limit','over_request_rate_limit'].includes(result.error.code || '')) {
         setMessage('Codsiyo badan ayaa dhacay. Sug daqiiqad kadibna isku day.');
         setRemaining(60);
@@ -59,7 +58,17 @@ export function ResetPasswordForm() {
     let mounted = true;
     async function check() {
       try {
-        const {data,error} = await createClient().auth.getUser();
+        // Read the link before the client starts: it discards fragments it does not recognise.
+        const hash = location.hash;
+        const tokens = recoveryTokens(hash);
+        const auth = createClient().auth;
+        if (hash && !tokens) { if (mounted) setChecking(false); return; }
+        if (tokens) {
+          const {error} = await auth.setSession(tokens);
+          if (error) { if (mounted) setChecking(false); return; }
+          history.replaceState(null,'',location.pathname);
+        }
+        const {data,error} = await auth.getUser();
         if (mounted) { setReady(!!data.user && !error); setChecking(false); }
       } catch { if(mounted) setChecking(false); }
     }

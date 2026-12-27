@@ -1,4 +1,4 @@
-const CACHE_NAME = "xis-shell-v1";
+const CACHE_NAME = "xis-shell-v2";
 const STATIC_ASSETS = [
   "/",
   "/manifest.webmanifest",

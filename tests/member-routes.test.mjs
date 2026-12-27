@@ -27,3 +27,16 @@ test('registration API rejects malformed JSON, null and impossible dates before 
   assert.equal(typeof(await response.json()).error,'string');
  }
 });
+test('Somali is the default language and English lives at /en',async()=>{
+ const home=await(await fetch(base+'/')).text();
+ assert.ok(home.includes('<html lang="so"'));
+ assert.ok(home.includes('Isbeddelku adiga ayuu kaa bilaabmaa.'));
+ assert.ok(home.includes('Doorashooyinka'));
+ const login=await(await fetch(base+'/login')).text();
+ assert.ok(login.includes('Ku biir XIS'));assert.ok(!login.includes('Join XIS'));
+ const english=await(await fetch(base+'/en')).text();
+ assert.ok(english.includes('Real change starts with you.'));assert.ok(english.includes('Join XIS'));
+ for(const html of [home,english]){assert.ok(html.includes('hrefLang="so" href="https://xis.so"'));assert.ok(html.includes('hrefLang="en" href="https://xis.so/en"'));}
+ const old=await fetch(base+'/so',{redirect:'manual'});
+ assert.equal(old.status,308);assert.equal(old.headers.get('location'),'/');
+});

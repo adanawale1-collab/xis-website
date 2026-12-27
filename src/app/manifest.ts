@@ -5,13 +5,13 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Xisbiga Isbeddel-doonka Soomaaliyeed (XIS)",
     short_name: "XIS",
     description:
-      "The official website and app of the Somali Reform Party (XIS).",
+      "Website-ka iyo app-ka rasmiga ah ee Xisbiga Isbeddel-doonka Soomaaliyeed (XIS).",
     start_url: "/",
     display: "standalone",
     background_color: "#f7fafc",
     theme_color: "#05395d",
     orientation: "portrait-primary",
-    lang: "en",
+    lang: "so",
     categories: ["news", "social"],
     icons: [
       {

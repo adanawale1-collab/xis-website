@@ -2,6 +2,8 @@ export const regions = ["Gobolka Banaadir","Galmudug","Puntland","Jubbaland","Hi
 // Leadership and candidate directories stay out of navigation, the sitemap and search
 // until real records are published. Set to true once the pages have content.
 export const directoryPublished = { leadership: false, candidates: false } as const;
+/** Somali is the default; only /en is English. */
+export const isEnglishPath = (pathname: string) => pathname === "/en" || pathname.startsWith("/en/");
 export const contactEmails = {
   general: "info@xis.so",
   support: "support@xis.so",

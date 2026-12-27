@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { PwaInstall } from "@/components/PwaInstall";
-import { contactEmails, directoryPublished } from "@/data/site";
+import { contactEmails, directoryPublished, isEnglishPath } from "@/data/site";
 
 const visible = (href: string) =>
   !((href === "/leadership" && !directoryPublished.leadership) || (href === "/candidates" && !directoryPublished.candidates));
@@ -35,8 +35,8 @@ const englishLinks = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const isSomali = pathname === "/so" || pathname.startsWith("/so/");
-  const isEnglish = !isSomali;
+  const isEnglish = isEnglishPath(pathname);
+  const isSomali = !isEnglish;
   const links = (isSomali ? somaliLinks : englishLinks).filter(([href]) => visible(href));
 
   if (pathname.startsWith("/admin")) return null;
@@ -48,16 +48,16 @@ export function Header() {
           <span>{isEnglish ? "Unity, strength and real change!" : "Iftiin, Cudud, iyo Isbeddel dhab ah!"}</span>
           <span className="language-switch">
             {isEnglish ? (
-              <><strong aria-current="page">English</strong><Link href="/so">Soomaali</Link></>
+              <><strong aria-current="page">English</strong><Link href="/">Soomaali</Link></>
             ) : (
-              <><Link href="/">English</Link><strong aria-current="page">Soomaali</strong></>
+              <><Link href="/en">English</Link><strong aria-current="page">Soomaali</strong></>
             )}
           </span>
         </div>
       </div>
       <div className="navwrap">
         <nav className="container nav">
-          <Link href={isEnglish ? "/" : "/so"} className="brand">
+          <Link href={isEnglish ? "/en" : "/"} className="brand">
             <Image src="/xis-app-icon.png" alt="XIS" width={64} height={64} priority />
             <span>
               Xisbiga Isbeddel-doonka
@@ -100,7 +100,7 @@ export function Header() {
 export function Footer() {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
-  const isSomali = pathname === "/so" || pathname.startsWith("/so/");
+  const isSomali = !isEnglishPath(pathname);
 
   return (
     <footer>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { safeAuthNext, passwordError, membershipState, registrationError } from '../src/lib/member-journey.ts';
+import { recoveryTokens, safeAuthNext, passwordError, membershipState, registrationError } from '../src/lib/member-journey.ts';
 
 test('auth redirects only allow known local member destinations', () => {
   for (const next of ['https://evil.test','//evil.test','/\\evil.test','/admin','/member?next=https://evil.test',null]) assert.equal(safeAuthNext(next), '/member');
@@ -32,4 +32,8 @@ test('registration rejects malformed input without throwing or accepting missing
 test('leap-day age cutoff never admits a March birthday a day early',()=>{
  assert.ok(registrationError({...valid,date_of_birth:'2013-03-01'},new Date('2028-02-29T12:00:00Z')));
  assert.equal(registrationError({...valid,date_of_birth:'2013-02-28'},new Date('2028-02-29T12:00:00Z')),null);
+});
+test('recovery links yield tokens only for a complete recovery fragment', () => {
+  assert.deepEqual(recoveryTokens('#access_token=a.b.c&expires_in=3600&refresh_token=r1&token_type=bearer&type=recovery'), {access_token:'a.b.c',refresh_token:'r1'});
+  for (const hash of ['','#','#error=access_denied&error_code=otp_expired','#access_token=a&type=recovery','#access_token=a&refresh_token=r&type=signup']) assert.equal(recoveryTokens(hash), null);
 });

@@ -2,6 +2,14 @@ export function safeAuthNext(value: string | null): string {
   return ['/member', '/member/profile', '/reset-password'].includes(value || '') ? value! : '/member';
 }
 
+/** Tokens Supabase puts in the URL fragment of a recovery link; null for anything else. */
+export function recoveryTokens(hash: string): {access_token: string; refresh_token: string} | null {
+  const params = new URLSearchParams(hash.replace(/^#/, ''));
+  const access_token = params.get('access_token');
+  const refresh_token = params.get('refresh_token');
+  return params.get('type') === 'recovery' && access_token && refresh_token ? {access_token, refresh_token} : null;
+}
+
 export function passwordError(password: string, confirmation: string): string | null {
   if (password.length < 8) return 'Furaha sirta ahi waa inuu ka koobnaadaa ugu yaraan 8 xaraf.';
   if (password !== confirmation) return 'Labada fure ee sirta ahi isma waafaqaan.';

@@ -63,13 +63,14 @@ export function JoinForm() {
       <div className="full">
         <button disabled={busy} className="btn btn-primary" type="submit">{busy ? "Waa la dirayaa…" : "Gudbi codsiga"}</button>
         {message && <p className="notice" role="status">{message}</p>}
+        <p><Link href="/resend-confirmation">Ma helin email-ka xaqiijinta? Dib u dir</Link></p>
       </div>
     </form>
   );
 }
 
-export function LoginForm() {
-  const [message, setMessage] = useState("");
+export function LoginForm({authError = false}: {authError?: boolean}) {
+  const [message, setMessage] = useState(authError ? 'Link-ga email-ku wuu dhacay ama lama xaqiijin karo. Codso email xaqiijin ah ama link fure cusub.' : '');
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -83,7 +84,9 @@ export function LoginForm() {
         email: String(form.get("email")),
         password: String(form.get("password")),
       });
-      if (error) setMessage(`Gelitaanku ma dhicin: ${error.message}`);
+      if (error) setMessage(error.code === 'email_not_confirmed'
+        ? 'Email-kaaga wali lama xaqiijin. Adeegso “Dib u dir email-ka xaqiijinta” ee hoose.'
+        : `Gelitaanku ma dhicin: ${error.message}`);
       else {
         const { data: { user } } = await supabase.auth.getUser();
         const { data: profile } = user ? await supabase.from("profiles").select("role").eq("id", user.id).single() : { data: null };
@@ -106,6 +109,8 @@ export function LoginForm() {
       <div className="field"><label>Furaha sirta ah</label><input name="password" type="password" required /></div><br />
       <button disabled={busy} className="btn btn-primary" style={{ width: "100%" }}>{busy ? "Sug…" : "Soo gal"}</button>
       {message && <p className="notice" role="status">{message}</p>}
+      <p><Link href="/forgot-password">Ma illowday furaha sirta ah?</Link></p>
+      <p><Link href="/resend-confirmation">Dib u dir email-ka xaqiijinta</Link></p>
     </form>
   );
 }

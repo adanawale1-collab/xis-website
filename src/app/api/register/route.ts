@@ -1,18 +1,21 @@
 import { NextResponse } from "next/server";
+import { registrationError } from '@/lib/member-journey';
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 
-const supabaseUrl = "https://ysisqvhtnwjcaklmjxrp.supabase.co";
-const publishableKey = "sb_publishable_GD9Pi6ZgnDJIyyZKk_gllg_4Df1EN9p";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ysisqvhtnwjcaklmjxrp.supabase.co";
+const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_GD9Pi6ZgnDJIyyZKk_gllg_4Df1EN9p";
 
 export async function POST(request: Request) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15_000);
 
   try {
-    const body = await request.json();
+    let body;
+    try { body = await request.json(); }
+    catch { return NextResponse.json({error:'Codsiga lama aqbalin.'},{status:400}); }
     const ip = (request.headers.get("x-forwarded-for")?.split(",")[0] ?? request.headers.get("x-real-ip") ?? "unknown").trim();
     const now = Date.now();
     const current = attempts.get(ip);
@@ -23,17 +26,9 @@ export async function POST(request: Request) {
     entry.count += 1;
     attempts.set(ip, entry);
 
+    const invalid = registrationError(body);
+    if(invalid) return NextResponse.json({error:invalid},{status:400});
     if (body.website) return NextResponse.json({ error: "Codsiga lama aqbalin." }, { status: 400 });
-    const required = ["full_name", "date_of_birth", "email", "phone", "password", "country", "city"];
-    if (required.some((field) => typeof body[field] !== "string" || !body[field].trim()) || body.consent !== "on") {
-      return NextResponse.json({ error: "Buuxi dhammaan meelaha waajibka ah oo aqbal shuruudaha." }, { status: 400 });
-    }
-    if (body.full_name.length > 120 || body.email.length > 254 || body.phone.length > 32 || body.country.length > 100 || body.city.length > 100) {
-      return NextResponse.json({ error: "Xogta la geliyey way ka dheer tahay inta la oggol yahay." }, { status: 400 });
-    }
-    const birth = new Date(`${body.date_of_birth}T00:00:00Z`);
-    const ageCutoff = new Date(); ageCutoff.setUTCFullYear(ageCutoff.getUTCFullYear() - 15);
-    if (Number.isNaN(birth.getTime()) || birth > ageCutoff) return NextResponse.json({ error: "Xubintu waa inay jirtaa ugu yaraan 15 sano." }, { status: 400 });
 
     const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
     if (turnstileSecret) {
@@ -49,10 +44,10 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { apikey: publishableKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        email: body.email,
+        email: body.email.trim(),
         password: body.password,
         data: {
-          full_name: body.full_name,
+          full_name: body.full_name.trim(),
           date_of_birth: body.date_of_birth,
           phone: body.phone,
           country: body.country,
@@ -70,7 +65,6 @@ export async function POST(request: Request) {
     }
 
     console.log("[register] signup accepted", { userId: data?.user?.id });
-    attempts.delete(ip);
     return NextResponse.json({
       success: true,
       message: "Diiwaangelintu way guulaysatay. Fadlan email-kaaga ka eeg fariinta xaqiijinta iyo Spam/Junk.",

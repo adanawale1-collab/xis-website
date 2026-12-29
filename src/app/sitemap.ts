@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import {weeklyGuides} from "./guides/feed";
+export const dynamic="force-dynamic";
 import { SITE_URL } from "@/lib/seo";
 import { directoryPublished } from "@/data/site";
 
@@ -11,6 +13,8 @@ const ROUTES: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]]
   ["/privacy", 0.3, "yearly"], ["/terms", 0.3, "yearly"],
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return ROUTES.filter(([path]) => !((path === "/leadership" && !directoryPublished.leadership) || (path === "/candidates" && !directoryPublished.candidates))).map(([path, priority, changeFrequency]) => ({ url: `${SITE_URL}${path === "/" ? "" : path}`, lastModified: new Date(), changeFrequency, priority }));
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+ const weekly=await weeklyGuides();
+ const allRoutes:typeof ROUTES=[...ROUTES,...weekly.filter(a=>!ROUTES.some(([p])=>p==="/guides/"+a.slug)).map(a=>["/guides/"+a.slug,0.6,"monthly"] as typeof ROUTES[number])];
+  return allRoutes.filter(([path]) => !((path === "/leadership" && !directoryPublished.leadership) || (path === "/candidates" && !directoryPublished.candidates))).map(([path, priority, changeFrequency]) => ({ url: `${SITE_URL}${path === "/" ? "" : path}`, lastModified: new Date(), changeFrequency, priority }));
 }
